@@ -1,0 +1,38 @@
+﻿<%- include('partials/header') %>
+<section class="offers-section" aria-labelledby="offersTitle">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="offersTitle" class="section-title">العروض</h2>
+      <span class="gold-line"></span>
+    </div>
+    <% if (offers.length === 0) { %>
+      <div class="empty-state"><p>لا توجد عروض حالياً. تابعنا قريباً.</p></div>
+    <% } else { %>
+      <div class="offers-grid">
+        <% offers.forEach(function(o) { %>
+          <a class="offer-card" href="<%= o.link_url || '#' %>">
+            <img src="/uploads/<%= o.image_path %>" alt="<%= o.title %>" loading="lazy">
+            <span class="offer-title"><%= o.title %></span>
+          </a>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+<section id="categories" class="categories-section" aria-labelledby="catTitle">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="catTitle" class="section-title">تسوق حسب القسم</h2>
+      <span class="gold-line"></span>
+    </div>
+    <div class="categories-grid">
+      <% categories.forEach(function(c) { %>
+        <a class="category-card" href="/category/<%= c.slug %>">
+          <span class="category-name"><%= c.name %></span>
+          <span class="category-arrow" aria-hidden="true">←</span>
+        </a>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<%- include('partials/footer') %>

@@ -1,0 +1,25 @@
+﻿  </main>
+  <footer class="site-footer">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-brand"><%= pharmacy.name %></p>
+        <p class="foot-small">مستلزمات طبية، مستحضرات تجميل، وعناية بالبشرة والشعر والعناية الشخصية.</p>
+      </div>
+      <nav aria-label="روابط التذييل">
+        <a href="/">الرئيسية</a>
+        <a href="/#categories">الأقسام</a>
+        <a href="/cart">السلة</a>
+      </nav>
+      <div class="foot-contact">
+        <p>للتواصل:</p>
+        <% if (pharmacy.phone) { %><p class="foot-small">هاتف: <span dir="ltr"><%= pharmacy.phone %></span></p><% } %>
+        <% if (pharmacy.address) { %><p class="foot-small"><%= pharmacy.address %></p><% } %>
+      </div>
+    </div>
+    <div class="wrap foot-bottom">
+      <p>جميع الحقوق محفوظة لـ<%= pharmacy.name %>. لا يتم بيع الأدوية عبر هذا المتجر.</p>
+    </div>
+  </footer>
+  <script src="/js/main.js"></script>
+</body>
+</html>
