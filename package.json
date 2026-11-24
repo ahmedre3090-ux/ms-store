@@ -1,0 +1,14 @@
+
+{
+  "name": "mohamed-saad-pharmacy",
+  "version": "1.0.0",
+  "description": "متجر صيدليات محمد سعد",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  }
+}

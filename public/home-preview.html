@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>صيدليات محمد سعد</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/home.css">
+</head>
+<body>
+
+  <div class="draft-note">نسخة تصميم أولية: المحتوى الظاهر مؤقت وسيُستبدل ببيانات المتجر الحقيقية من قاعدة البيانات.</div>
+
+  <div class="topbar">
+    <p>توصيل لجميع المحافظات. المنتجات المعروضة مستلزمات طبية ومستحضرات تجميل وعناية فقط.</p>
+  </div>
+
+  <header class="site-header">
+    <div class="wrap header-row">
+      <a class="brand" href="home-preview.html">
+        <span class="brand-logo" id="brandLogo">مكان الشعار الرسمي</span>
+        <span class="brand-name">صيدليات محمد سعد</span>
+      </a>
+
+      <form class="search" role="search" action="products.html" method="get">
+        <label class="sr-only" for="q">ابحث عن منتج</label>
+        <input id="q" name="q" type="search" placeholder="ابحث عن منتج أو علامة تجارية">
+        <button type="submit">بحث</button>
+      </form>
+
+      <a class="cart-link" href="cart.html">السلة <span id="cartCount">0</span></a>
+      <button class="menu-btn" id="menuBtn" aria-expanded="false" aria-controls="mainNav">القائمة</button>
+    </div>
+
+    <nav class="main-nav" id="mainNav" aria-label="التنقل الرئيسي">
+      <div class="wrap nav-row">
+        <a href="home-preview.html" aria-current="page">الرئيسية</a>
+        <a href="products.html">جميع المنتجات</a>
+        <a href="categories.html">الأقسام</a>
+        <a href="offers.html">العروض</a>
+        <a href="track.html">متابعة الطلب</a>
+        <a href="about.html">من نحن</a>
+        <a href="contact.html">تواصل معنا</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <h1>عناية هادئة، تليق ببشرتك وبيتك</h1>
+          <p>مستلزمات طبية ومستحضرات تجميل ومنتجات للعناية بالبشرة والشعر، نختارها بعناية ونوصلها إلى بابك.</p>
+          <div class="hero-actions">
+            <a class="btn btn-gold" href="products.html">تصفح المنتجات</a>
+            <a class="btn btn-ghost" href="offers.html">شاهد العروض</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="arch">
+            <span>صورة البانر الرئيسي تُرفع من لوحة الإدارة</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cats">
+      <div class="wrap">
+        <h2 class="sec-title">تسوق حسب القسم</h2>
+        <div class="cat-grid" id="catGrid"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="sec-title">الأكثر مبيعاً</h2>
+          <a class="more" href="products.html?sort=bestselling">عرض الكل</a>
+        </div>
+        <div class="grid" data-products="4"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="sec-title">وصل حديثاً</h2>
+          <a class="more" href="products.html?sort=newest">عرض الكل</a>
+        </div>
+        <div class="grid" data-products="4"></div>
+      </div>
+    </section>
+
+    <section class="block band">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="sec-title">العروض</h2>
+          <a class="more" href="offers.html">كل العروض</a>
+        </div>
+        <div class="grid" data-products="4" data-offer="true"></div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <div class="sec-head">
+          <h2 class="sec-title">منتجات مميزة</h2>
+          <a class="more" href="products.html?featured=1">عرض الكل</a>
+        </div>
+        <div class="grid" data-products="4"></div>
+      </div>
+    </section>
+
+    <section class="delivery">
+      <div class="wrap delivery-grid">
+        <div>
+          <h2 class="sec-title light">معلومات التوصيل</h2>
+          <p>تُحدَّد رسوم التوصيل ومدته حسب المحافظة وتظهر لك بوضوح في سلة المشتريات قبل تأكيد الطلب.</p>
+        </div>
+        <ul class="steps">
+          <li><strong>اختر منتجاتك</strong><span>أضفها إلى السلة وراجع الإجمالي.</span></li>
+          <li><strong>أرسل الطلب</strong><span>عبر واتساب أو أكّده مباشرة من المتجر.</span></li>
+          <li><strong>نتواصل معك</strong><span>لتأكيد التفاصيل ثم نجهز الطلب ونوصله.</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="wrap">
+        <h2 class="sec-title">الفروع والتواصل</h2>
+        <div class="branches">
+          <div class="branch empty">
+            <h3>الفروع</h3>
+            <p>عناوين الفروع وساعات العمل تُضاف من لوحة الإدارة.</p>
+          </div>
+          <div class="branch empty">
+            <h3>أرقام التواصل</h3>
+            <p>أرقام الهاتف وواتساب تُضاف من لوحة الإدارة.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap foot-grid">
+      <div>
+        <p class="foot-brand">صيدليات محمد سعد</p>
+        <p class="foot-small">مستلزمات طبية، مستحضرات تجميل، وعناية بالبشرة والشعر والعناية الشخصية.</p>
+      </div>
+      <nav aria-label="روابط التذييل">
+        <a href="products.html">جميع المنتجات</a>
+        <a href="categories.html">الأقسام</a>
+        <a href="offers.html">العروض</a>
+        <a href="track.html">متابعة الطلب</a>
+      </nav>
+      <nav aria-label="روابط المتجر">
+        <a href="about.html">من نحن</a>
+        <a href="contact.html">تواصل معنا</a>
+      </nav>
+    </div>
+    <div class="wrap foot-bottom">
+      <p>جميع الحقوق محفوظة لصيدليات محمد سعد. لا يتم بيع الأدوية عبر هذا المتجر.</p>
+    </div>
+  </footer>
+
+  <script src="js/home.js"></script>
+</body>
+</html>
