@@ -1,23 +1,31 @@
 // server.js
 require('dotenv').config();
 const path = require('path');
+const fs = require('fs');
 const express = require('express');
 const session = require('express-session');
 const crypto = require('crypto');
+const bcrypt = require('bcryptjs');
+const ejs = require('ejs');
 const db = require('./db');
+const requireAdmin = require('./middleware/requireAdmin');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// ===== إعدادات المحرك =====
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 
+// ===== ملفات ثابتة =====
 app.use(express.static(path.join(__dirname, 'public')));
 app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
+// ===== تحليل البيانات =====
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
+// ===== الجلسات =====
 app.use(session({
   secret: process.env.SESSION_SECRET || 'dev-secret-change-me',
   resave: false,
@@ -38,7 +46,15 @@ app.use((req, res, next) => {
   next();
 });
 
-// ===== مساعدات السلة =====
+// ===== helpers =====
+
+// helper لرندر صفحات الأدمن داخل الـ layout
+function renderAdminView(viewName, data) {
+  const filePath = path.join(__dirname, 'views', 'admin', viewName + '.ejs');
+  return ejs.render(fs.readFileSync(filePath, 'utf8'), data, { filename: filePath });
+}
+
+// تفاصيل السلة
 function getCartFull(req) {
   const cart = req.session.cart || [];
   if (cart.length === 0) return { items: [], total: 0 };
@@ -72,6 +88,7 @@ function getCartFull(req) {
   return { items, total };
 }
 
+// تحقق من رقم التليفون المصري
 function validateEgyptPhone(phone) {
   return /^01[0125][0-9]{8}$/.test(String(phone || '').trim());
 }
@@ -126,15 +143,13 @@ app.get('/product/:id', (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// ===== السلة: إضافة =====
+// ===== السلة =====
 app.post('/cart/add', (req, res) => {
   const productId = parseInt(req.body.product_id, 10);
   const quantity = Math.max(1, Math.min(99, parseInt(req.body.quantity, 10) || 1));
   if (!productId) return res.status(400).json({ ok: false, error: 'invalid product' });
-
   const product = db.prepare(`SELECT id FROM products WHERE id = ? AND is_visible = 1`).get(productId);
   if (!product) return res.status(404).json({ ok: false, error: 'not found' });
-
   if (!req.session.cart) req.session.cart = [];
   const existing = req.session.cart.find(x => x.product_id === productId);
   if (existing) {
@@ -146,13 +161,11 @@ app.post('/cart/add', (req, res) => {
   res.json({ ok: true, cartCount: count });
 });
 
-// ===== السلة: تعديل كمية =====
 app.post('/cart/update', (req, res) => {
   const productId = parseInt(req.body.product_id, 10);
   const quantity = parseInt(req.body.quantity, 10);
   if (!productId || isNaN(quantity)) return res.status(400).json({ ok: false });
   if (!req.session.cart) req.session.cart = [];
-
   if (quantity <= 0) {
     req.session.cart = req.session.cart.filter(x => x.product_id !== productId);
   } else {
@@ -163,7 +176,6 @@ app.post('/cart/update', (req, res) => {
   res.json({ ok: true, cartCount: count });
 });
 
-// ===== السلة: حذف =====
 app.post('/cart/remove', (req, res) => {
   const productId = parseInt(req.body.product_id, 10);
   if (!productId) return res.status(400).json({ ok: false });
@@ -174,7 +186,6 @@ app.post('/cart/remove', (req, res) => {
   res.json({ ok: true, cartCount: count });
 });
 
-// ===== صفحة السلة =====
 app.get('/cart', (req, res, next) => {
   try {
     const { items, total } = getCartFull(req);
@@ -182,7 +193,6 @@ app.get('/cart', (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// ===== صفحة إتمام الطلب =====
 app.get('/checkout', (req, res, next) => {
   try {
     const { items, total } = getCartFull(req);
@@ -191,7 +201,6 @@ app.get('/checkout', (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// ===== تأكيد الطلب =====
 app.post('/checkout', (req, res, next) => {
   try {
     const { items, total } = getCartFull(req);
@@ -216,7 +225,6 @@ app.post('/checkout', (req, res, next) => {
       });
     }
 
-    // توليد رقم طلب فريد: MS-YYYYMMDD-XXXXXX
     const now = new Date();
     const ymd = now.getFullYear().toString() +
       String(now.getMonth() + 1).padStart(2, '0') +
@@ -224,7 +232,6 @@ app.post('/checkout', (req, res, next) => {
     const rand = crypto.randomBytes(3).toString('hex').toUpperCase();
     const orderNumber = `MS-${ymd}-${rand}`;
 
-    // حفظ الطلب في معاملة
     const insertOrder = db.prepare(
       `INSERT INTO orders (order_number, customer_name, address, phone, phone_alt, total_amount, status)
        VALUES (?, ?, ?, ?, ?, ?, 'new')`
@@ -244,7 +251,6 @@ app.post('/checkout', (req, res, next) => {
     });
     saveTx();
 
-    // بناء رسالة الواتساب
     const lines = [];
     lines.push(`طلب جديد رقم: ${orderNumber}`);
     lines.push('');
@@ -264,14 +270,102 @@ app.post('/checkout', (req, res, next) => {
     const whatsappNumber = process.env.PHARMACY_WHATSAPP || '';
     const whatsappUrl = `https://wa.me/${whatsappNumber}?text=${message}`;
 
-    // تفريغ السلة
     req.session.cart = [];
 
-    // عرض صفحة نجاح مع رابط واتساب (المتصفح هيفتحها تلقائيًا لو ممكن)
     res.render('checkout-success', {
       pageTitle: 'تم استلام الطلب',
       order: { order_number: orderNumber, total_amount: total },
       whatsappUrl,
+    });
+  } catch (err) { next(err); }
+});
+
+// ===== لوحة الأدمن =====
+
+// صفحة تسجيل الدخول
+app.get('/admin/login', (req, res) => {
+  if (req.session && req.session.adminUserId) {
+    return res.redirect('/admin');
+  }
+  res.render('admin/login', { pageTitle: 'تسجيل الدخول', error: null, username: '' });
+});
+
+// معالجة تسجيل الدخول
+app.post('/admin/login', (req, res, next) => {
+  try {
+    const username = String(req.body.username || '').trim();
+    const password = String(req.body.password || '');
+
+    if (!username || !password) {
+      return res.status(400).render('admin/login', {
+        pageTitle: 'تسجيل الدخول',
+        error: 'اسم المستخدم وكلمة السر مطلوبان.',
+        username,
+      });
+    }
+
+    const user = db.prepare('SELECT id, username, password_hash FROM users WHERE username = ?').get(username);
+    if (!user) {
+      return res.status(401).render('admin/login', {
+        pageTitle: 'تسجيل الدخول',
+        error: 'اسم المستخدم أو كلمة السر غير صحيحة.',
+        username,
+      });
+    }
+
+    const ok = bcrypt.compareSync(password, user.password_hash);
+    if (!ok) {
+      return res.status(401).render('admin/login', {
+        pageTitle: 'تسجيل الدخول',
+        error: 'اسم المستخدم أو كلمة السر غير صحيحة.',
+        username,
+      });
+    }
+
+    req.session.adminUserId = user.id;
+    req.session.adminUsername = user.username;
+    return res.redirect('/admin');
+  } catch (err) { next(err); }
+});
+
+// تسجيل الخروج
+app.post('/admin/logout', (req, res) => {
+  if (req.session) {
+    req.session.adminUserId = null;
+    req.session.adminUsername = null;
+  }
+  res.redirect('/admin/login');
+});
+
+// لوحة القيادة
+app.get('/admin', requireAdmin, (req, res, next) => {
+  try {
+    const stats = {
+      products: db.prepare('SELECT COUNT(*) AS c FROM products').get().c,
+      categories: db.prepare('SELECT COUNT(*) AS c FROM categories').get().c,
+      offers: db.prepare('SELECT COUNT(*) AS c FROM offers WHERE is_active = 1').get().c,
+      newOrders: db.prepare(`SELECT COUNT(*) AS c FROM orders WHERE status = 'new'`).get().c,
+    };
+    const recentOrders = db.prepare(
+      `SELECT id, order_number, customer_name, phone, total_amount, status, created_at
+       FROM orders ORDER BY id DESC LIMIT 5`
+    ).all();
+
+    const statusLabels = { new: 'جديد', confirmed: 'مؤكد', delivered: 'تم التوصيل', cancelled: 'ملغي' };
+    const statusLabel = (s) => statusLabels[s] || s;
+
+    const body = renderAdminView('dashboard', {
+      pageTitle: 'الرئيسية',
+      active: 'dashboard',
+      stats,
+      recentOrders,
+      statusLabel,
+    });
+
+    res.render('admin/layout', {
+      pageTitle: 'الرئيسية',
+      active: 'dashboard',
+      body,
     });
   } catch (err) { next(err); }
 });

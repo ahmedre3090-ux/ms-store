@@ -1,0 +1,56 @@
+<div class="stats-grid">
+  <div class="stat-card">
+    <p class="stat-label">الأصناف</p>
+    <p class="stat-value"><%= stats.products %></p>
+    <a href="/admin/products" class="stat-link">إدارة →</a>
+  </div>
+  <div class="stat-card">
+    <p class="stat-label">الأقسام</p>
+    <p class="stat-value"><%= stats.categories %></p>
+    <a href="/admin/categories" class="stat-link">إدارة →</a>
+  </div>
+  <div class="stat-card">
+    <p class="stat-label">العروض النشطة</p>
+    <p class="stat-value"><%= stats.offers %></p>
+    <a href="/admin/offers" class="stat-link">إدارة →</a>
+  </div>
+  <div class="stat-card">
+    <p class="stat-label">طلبات جديدة</p>
+    <p class="stat-value"><%= stats.newOrders %></p>
+    <a href="/admin/orders" class="stat-link">إدارة →</a>
+  </div>
+</div>
+
+<div class="dashboard-section">
+  <h2>أحدث الطلبات</h2>
+  <% if (recentOrders.length === 0) { %>
+    <p class="empty-text">لا توجد طلبات بعد.</p>
+  <% } else { %>
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>رقم الطلب</th>
+          <th>العميل</th>
+          <th>التليفون</th>
+          <th>الإجمالي</th>
+          <th>الحالة</th>
+          <th>التاريخ</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% recentOrders.forEach(function(o) { %>
+          <tr>
+            <td dir="ltr"><%= o.order_number %></td>
+            <td><%= o.customer_name %></td>
+            <td dir="ltr"><%= o.phone %></td>
+            <td><%= Number(o.total_amount).toFixed(2) %> ج.م</td>
+            <td><span class="status status-<%= o.status %>"><%= statusLabel(o.status) %></span></td>
+            <td><%= o.created_at %></td>
+            <td><a href="/admin/orders/<%= o.id %>" class="btn-sm">تفاصيل</a></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>

@@ -1,0 +1,318 @@
+/* ========================================
+   لوحة الأدمن — تنسيقات
+   ======================================== */
+
+:root {
+  --admin-bg: #f5f6f8;
+  --admin-sidebar: #1f2a44;
+  --admin-sidebar-hover: #2c3a5c;
+  --admin-gold: #b8965a;
+  --admin-text: #22252b;
+  --admin-muted: #6b6f78;
+  --admin-line: #e3e6eb;
+  --admin-card: #ffffff;
+  --admin-danger: #b23b3b;
+  --admin-success: #2d7a4f;
+  --admin-warning: #b88900;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+
+/* ===== تسجيل الدخول ===== */
+.login-body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #1f2a44 0%, #2c3a5c 100%);
+  font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  color: var(--admin-text);
+  padding: 20px;
+}
+.login-wrap { width: 100%; max-width: 400px; }
+.login-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 36px 28px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+.login-card h1 {
+  margin: 0;
+  color: var(--admin-sidebar);
+  font-size: 22px;
+  text-align: center;
+  font-weight: 800;
+}
+.login-sub {
+  text-align: center;
+  color: var(--admin-muted);
+  font-size: 14px;
+  margin: 6px 0 24px;
+}
+
+/* ===== لوحة الأدمن ===== */
+.admin-body {
+  font-family: 'Tajawal', 'Segoe UI', Tahoma, sans-serif;
+  background: var(--admin-bg);
+  color: var(--admin-text);
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 240px 1fr;
+}
+
+.admin-sidebar {
+  background: var(--admin-sidebar);
+  color: #e8e6df;
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  position: sticky;
+  top: 0;
+}
+.admin-brand { padding: 0 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.1); }
+.admin-brand-name { color: var(--admin-gold); font-weight: 800; font-size: 17px; margin: 0; }
+.admin-brand-sub { color: #9ea4b0; font-size: 12px; margin: 4px 0 0; }
+
+.admin-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 0;
+  flex: 1;
+}
+.admin-nav a {
+  color: #d0d4dc;
+  text-decoration: none;
+  padding: 11px 20px;
+  font-size: 15px;
+  transition: background 0.15s, color 0.15s;
+}
+.admin-nav a:hover {
+  background: var(--admin-sidebar-hover);
+  color: #fff;
+}
+.admin-nav a.active {
+  background: var(--admin-sidebar-hover);
+  color: var(--admin-gold);
+  font-weight: 700;
+  border-right: 3px solid var(--admin-gold);
+}
+
+.logout-form { padding: 16px 20px; border-top: 1px solid rgba(255,255,255,0.1); }
+.btn-logout {
+  background: transparent;
+  color: #d0d4dc;
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  padding: 10px;
+  width: 100%;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.btn-logout:hover { border-color: var(--admin-gold); color: var(--admin-gold); }
+
+.admin-main { padding: 0; min-width: 0; }
+.admin-header {
+  background: #fff;
+  border-bottom: 1px solid var(--admin-line);
+  padding: 18px 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+.admin-header h1 {
+  font-size: 20px;
+  color: var(--admin-sidebar);
+  margin: 0;
+  font-weight: 700;
+}
+.btn-view-store {
+  color: var(--admin-sidebar);
+  text-decoration: none;
+  font-size: 14px;
+  padding: 8px 14px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  font-weight: 500;
+}
+.btn-view-store:hover { border-color: var(--admin-gold); color: var(--admin-gold); }
+
+.admin-content { padding: 28px; }
+
+/* ===== النماذج ===== */
+.form-group { margin-bottom: 16px; }
+.form-group label {
+  display: block;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--admin-sidebar);
+  margin-bottom: 6px;
+}
+.form-group input,
+.form-group textarea,
+.form-group select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  color: var(--admin-text);
+  background: #fff;
+}
+.form-group input:focus,
+.form-group textarea:focus,
+.form-group select:focus {
+  outline: none;
+  border-color: var(--admin-gold);
+  box-shadow: 0 0 0 3px rgba(184,150,90,0.15);
+}
+.form-hint { display: block; margin-top: 4px; font-size: 12px; color: var(--admin-muted); }
+
+.btn-primary {
+  background: var(--admin-sidebar);
+  color: #fff;
+  border: none;
+  padding: 12px 20px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+}
+.btn-primary:hover { background: var(--admin-sidebar-hover); }
+.btn-primary:disabled { opacity: 0.6; cursor: not-allowed; }
+
+.btn-sm {
+  display: inline-block;
+  padding: 6px 12px;
+  background: var(--admin-sidebar);
+  color: #fff;
+  border-radius: 6px;
+  font-size: 13px;
+  text-decoration: none;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-sm:hover { background: var(--admin-sidebar-hover); }
+
+.btn-danger {
+  background: var(--admin-danger);
+  color: #fff;
+  border: none;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-danger:hover { background: #8b2b2b; }
+
+/* ===== لوحة القيادة ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.stat-label { color: var(--admin-muted); font-size: 13px; margin: 0 0 8px; }
+.stat-value { color: var(--admin-sidebar); font-size: 28px; font-weight: 800; margin: 0 0 10px; }
+.stat-link { color: var(--admin-gold); font-size: 13px; text-decoration: none; font-weight: 600; }
+
+.dashboard-section {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.dashboard-section h2 {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--admin-sidebar);
+}
+.empty-text { color: var(--admin-muted); font-size: 14px; }
+
+/* ===== الجداول ===== */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.admin-table th {
+  text-align: right;
+  padding: 10px 12px;
+  background: var(--admin-bg);
+  color: var(--admin-sidebar);
+  font-weight: 700;
+  border-bottom: 1px solid var(--admin-line);
+  font-size: 13px;
+}
+.admin-table td {
+  padding: 12px;
+  border-bottom: 1px solid var(--admin-line);
+  color: var(--admin-text);
+}
+.admin-table tr:last-child td { border-bottom: none; }
+
+/* ===== الحالات ===== */
+.status {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.status-new { background: #fff3d6; color: #8a6500; }
+.status-confirmed { background: #d6e9ff; color: #1e4b8c; }
+.status-delivered { background: #d4f0dd; color: var(--admin-success); }
+.status-cancelled { background: #fbdada; color: var(--admin-danger); }
+
+/* ===== تنبيهات ===== */
+.alert-error {
+  padding: 12px 16px;
+  background: #fdecec;
+  border: 1px solid #f0b9b9;
+  border-radius: 8px;
+  color: var(--admin-danger);
+  font-size: 14px;
+  margin-bottom: 16px;
+}
+
+/* ===== استجابة الموبايل ===== */
+@media (max-width: 760px) {
+  .admin-body { grid-template-columns: 1fr; }
+  .admin-sidebar {
+    position: static;
+    min-height: auto;
+    padding: 12px 0;
+  }
+  .admin-nav {
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 8px 12px;
+    gap: 6px;
+  }
+  .admin-nav a {
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+  }
+  .admin-nav a.active { border-right: none; border-bottom: 2px solid var(--admin-gold); }
+  .admin-content { padding: 16px; }
+  .admin-header { padding: 14px 16px; flex-wrap: wrap; }
+}
