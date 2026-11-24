@@ -30,11 +30,9 @@
         <% } %>
 
         <div class="product-detail-actions">
-          <a class="btn-shop btn-large" href="#">أضف إلى السلة</a>
+          <button type="button" class="btn-shop btn-large js-add-to-cart" data-product-id="<%= product.id %>">أضف إلى السلة</button>
           <a class="btn-outline" href="/category/<%= category.slug %>">رجوع للقسم</a>
         </div>
-
-        <p class="hint">زر "أضف إلى السلة" هيتفعل في الخطوة القادمة (السلة).</p>
       </div>
     </div>
   </div>

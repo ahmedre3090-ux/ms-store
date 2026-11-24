@@ -1,0 +1,61 @@
+<%- include('partials/header') %>
+
+<section class="cart-page">
+  <div class="wrap">
+    <div class="section-head">
+      <h1 class="section-title">سلة المشتريات</h1>
+      <span class="gold-line"></span>
+    </div>
+
+    <% if (items.length === 0) { %>
+      <div class="empty-state">
+        <p>السلة فاضية.</p>
+        <a class="btn-shop" href="/" style="display:inline-block;margin-top:12px;">تصفح المنتجات</a>
+      </div>
+    <% } else { %>
+      <div class="cart-layout">
+        <div class="cart-items">
+          <% items.forEach(function(it) { %>
+            <div class="cart-item" data-product-id="<%= it.product_id %>">
+              <div class="cart-item-thumb">
+                <% if (it.image_path) { %>
+                  <img src="/uploads/<%= it.image_path %>" alt="<%= it.name %>">
+                <% } else { %>
+                  <div class="product-placeholder"><span><%= it.name %></span></div>
+                <% } %>
+              </div>
+              <div class="cart-item-info">
+                <h3 class="cart-item-name"><%= it.name %></h3>
+                <p class="cart-item-price"><%= Number(it.price).toFixed(2) %> ج.م</p>
+              </div>
+              <div class="cart-item-qty">
+                <button type="button" class="qty-btn js-qty-dec" data-product-id="<%= it.product_id %>">−</button>
+                <input type="number" min="1" max="99" value="<%= it.quantity %>" class="qty-input js-qty-input" data-product-id="<%= it.product_id %>">
+                <button type="button" class="qty-btn js-qty-inc" data-product-id="<%= it.product_id %>">+</button>
+              </div>
+              <div class="cart-item-total">
+                <strong><%= Number(it.price * it.quantity).toFixed(2) %> ج.م</strong>
+              </div>
+              <button type="button" class="cart-item-remove js-remove" data-product-id="<%= it.product_id %>" aria-label="حذف">×</button>
+            </div>
+          <% }); %>
+        </div>
+
+        <aside class="cart-summary">
+          <h2>ملخص الطلب</h2>
+          <div class="summary-row">
+            <span>إجمالي الأصناف</span>
+            <span><%= items.reduce(function(s, x){ return s + x.quantity; }, 0) %> قطعة</span>
+          </div>
+          <div class="summary-row total">
+            <span>الإجمالي</span>
+            <span><%= Number(total).toFixed(2) %> ج.م</span>
+          </div>
+          <a href="/checkout" class="btn-shop btn-large checkout-btn">إتمام الطلب</a>
+        </aside>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

@@ -1,0 +1,52 @@
+<%- include('partials/header') %>
+
+<section class="checkout-page">
+  <div class="wrap">
+    <div class="section-head">
+      <h1 class="section-title">إتمام الطلب</h1>
+      <span class="gold-line"></span>
+    </div>
+
+    <% if (error) { %>
+      <div class="alert-error"><%= error %></div>
+    <% } %>
+
+    <form id="checkoutForm" class="checkout-form" method="POST" action="/checkout" novalidate>
+      <div class="form-group">
+        <label for="customer_name">الاسم بالكامل *</label>
+        <input type="text" id="customer_name" name="customer_name" required value="<%= form && form.customer_name ? form.customer_name : '' %>">
+      </div>
+
+      <div class="form-group">
+        <label for="address">العنوان بالتفصيل *</label>
+        <textarea id="address" name="address" rows="3" required><%= form && form.address ? form.address : '' %></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="phone">رقم التليفون *</label>
+        <input type="tel" id="phone" name="phone" required placeholder="01xxxxxxxxx" value="<%= form && form.phone ? form.phone : '' %>">
+        <small class="form-hint">رقم مصري مكوّن من 11 رقم يبدأ بـ 010 أو 011 أو 012 أو 015.</small>
+      </div>
+
+      <div class="form-group">
+        <label for="phone_alt">رقم تليفون آخر (اختياري)</label>
+        <input type="tel" id="phone_alt" name="phone_alt" placeholder="01xxxxxxxxx" value="<%= form && form.phone_alt ? form.phone_alt : '' %>">
+      </div>
+
+      <div class="checkout-summary">
+        <div class="summary-row">
+          <span>عدد الأصناف</span>
+          <span><%= items.reduce(function(s, x){ return s + x.quantity; }, 0) %> قطعة</span>
+        </div>
+        <div class="summary-row total">
+          <span>الإجمالي</span>
+          <span><%= Number(total).toFixed(2) %> ج.م</span>
+        </div>
+      </div>
+
+      <button type="submit" id="confirmBtn" class="btn-shop btn-large">تأكيد الطلب</button>
+    </form>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

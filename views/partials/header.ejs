@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=2">
+  <link rel="stylesheet" href="/css/style.css?v=3">
 </head>
 <body>
   <header class="site-header">
@@ -22,7 +22,10 @@
       <nav id="mainNav" class="main-nav" aria-label="التنقل الرئيسي">
         <a href="/">الرئيسية</a>
         <a href="/#categories">الأقسام</a>
-        <a href="/cart">السلة</a>
+        <a href="/cart" class="nav-cart">
+          السلة
+          <span id="cartCount" class="cart-badge" data-count="<%= cartCount || 0 %>"><%= cartCount || 0 %></span>
+        </a>
       </nav>
     </div>
   </header>

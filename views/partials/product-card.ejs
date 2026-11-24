@@ -1,4 +1,4 @@
-<article class="product-card">
+<article class="product-card" data-product-id="<%= product.id %>">
   <a class="product-thumb" href="/product/<%= product.id %>">
     <% if (product.image_path) { %>
       <img src="/uploads/<%= product.image_path %>" alt="<%= product.name %>" loading="lazy">
@@ -11,6 +11,6 @@
   <div class="product-body">
     <h3 class="product-name"><%= product.name %></h3>
     <p class="product-price"><%= Number(product.price).toFixed(2) %> ج.م</p>
-    <a class="btn-shop" href="/product/<%= product.id %>">التسوق الآن</a>
+    <button type="button" class="btn-shop js-add-to-cart" data-product-id="<%= product.id %>">التسوق الآن</button>
   </div>
 </article>
