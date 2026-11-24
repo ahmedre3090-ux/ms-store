@@ -1,0 +1,30 @@
+<%- include('partials/header') %>
+
+<section class="category-page">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span><%= category.name %></span>
+    </nav>
+
+    <div class="section-head">
+      <h1 class="section-title"><%= category.name %></h1>
+      <span class="gold-line"></span>
+    </div>
+
+    <% if (products.length === 0) { %>
+      <div class="empty-state">
+        <p>لا توجد أصناف في هذا القسم حالياً.</p>
+      </div>
+    <% } else { %>
+      <div class="products-grid">
+        <% products.forEach(function(p) { %>
+          <%- include('partials/product-card', { product: p }) %>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

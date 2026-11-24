@@ -1,7 +1,6 @@
 // server.js
 // سيرفر المتجر الرئيسي — Express + EJS + SQLite.
-// المرحلة الحالية: الصفحة الرئيسية فقط (عروض + أقسام).
-// المراحل القادمة: صفحات الأقسام والأصناف، السلة، الطلبات، لوحة الأدمن.
+// يشمل: الصفحة الرئيسية + صفحة القسم + صفحة الصنف + 404.
 
 require('dotenv').config();
 const path = require('path');
@@ -24,14 +23,14 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// ===== الجلسات (هنستخدمها لاحقًا في السلة والأدمن) =====
+// ===== الجلسات =====
 app.use(session({
   secret: process.env.SESSION_SECRET || 'dev-secret-change-me',
   resave: false,
   saveUninitialized: false,
   cookie: {
     httpOnly: true,
-    maxAge: 1000 * 60 * 60 * 24, // 24 ساعة
+    maxAge: 1000 * 60 * 60 * 24,
   },
 }));
 
@@ -70,14 +69,70 @@ app.get('/', (req, res, next) => {
       offers,
       categories,
     });
-  } catch (err) {
-    next(err);
-  }
+  } catch (err) { next(err); }
+});
+
+// صفحة القسم
+app.get('/category/:slug', (req, res, next) => {
+  try {
+    const category = db.prepare(
+      `SELECT id, name, slug FROM categories WHERE slug = ? AND is_active = 1`
+    ).get(req.params.slug);
+
+    if (!category) {
+      return res.status(404).render('404', { pageTitle: 'القسم غير موجود' });
+    }
+
+    const products = db.prepare(
+      `SELECT id, name, price, image_path
+       FROM products
+       WHERE category_id = ? AND is_visible = 1
+       ORDER BY id DESC`
+    ).all(category.id);
+
+    res.render('category', {
+      pageTitle: category.name,
+      category,
+      products,
+    });
+  } catch (err) { next(err); }
+});
+
+// صفحة الصنف
+app.get('/product/:id', (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) {
+      return res.status(404).render('404', { pageTitle: 'الصنف غير موجود' });
+    }
+
+    const product = db.prepare(
+      `SELECT p.id, p.name, p.description, p.price, p.image_path,
+              c.id AS category_id, c.name AS category_name, c.slug AS category_slug
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       WHERE p.id = ? AND p.is_visible = 1 AND c.is_active = 1`
+    ).get(id);
+
+    if (!product) {
+      return res.status(404).render('404', { pageTitle: 'الصنف غير موجود' });
+    }
+
+    res.render('product', {
+      pageTitle: product.name,
+      product,
+      category: {
+        id: product.category_id,
+        name: product.category_name,
+        slug: product.category_slug,
+      },
+    });
+  } catch (err) { next(err); }
 });
 
 // ===== معالج 404 =====
 app.use((req, res) => {
-  res.status(404).send('الصفحة غير موجودة');
+  res.status(404).render('404', { pageTitle: 'الصفحة غير موجودة' });
 });
 
 // ===== معالج الأخطاء =====

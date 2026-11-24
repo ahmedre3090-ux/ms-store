@@ -1,0 +1,43 @@
+<%- include('partials/header') %>
+
+<section class="product-page">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <a href="/category/<%= category.slug %>"><%= category.name %></a>
+      <span aria-hidden="true">/</span>
+      <span><%= product.name %></span>
+    </nav>
+
+    <div class="product-detail">
+      <div class="product-detail-media">
+        <% if (product.image_path) { %>
+          <img src="/uploads/<%= product.image_path %>" alt="<%= product.name %>">
+        <% } else { %>
+          <div class="product-placeholder large">
+            <span><%= product.name %></span>
+          </div>
+        <% } %>
+      </div>
+
+      <div class="product-detail-info">
+        <h1 class="product-detail-name"><%= product.name %></h1>
+        <p class="product-detail-price"><%= Number(product.price).toFixed(2) %> ج.م</p>
+
+        <% if (product.description) { %>
+          <p class="product-detail-desc"><%= product.description %></p>
+        <% } %>
+
+        <div class="product-detail-actions">
+          <a class="btn-shop btn-large" href="#">أضف إلى السلة</a>
+          <a class="btn-outline" href="/category/<%= category.slug %>">رجوع للقسم</a>
+        </div>
+
+        <p class="hint">زر "أضف إلى السلة" هيتفعل في الخطوة القادمة (السلة).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
