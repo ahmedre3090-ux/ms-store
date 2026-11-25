@@ -1,0 +1,47 @@
+<div class="page-actions">
+  <a href="/admin/categories/new" class="btn-primary-inline">+ قسم جديد</a>
+</div>
+
+<% if (categories.length === 0) { %>
+  <div class="empty-block">
+    <p>لا توجد أقسام بعد.</p>
+  </div>
+<% } else { %>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>الاسم</th>
+        <th>Slug</th>
+        <th>الترتيب</th>
+        <th>عدد الأصناف</th>
+        <th>الحالة</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% categories.forEach(function(c) { %>
+        <tr>
+          <td><strong><%= c.name %></strong></td>
+          <td dir="ltr"><code><%= c.slug %></code></td>
+          <td><%= c.sort_order %></td>
+          <td><%= c.products_count %></td>
+          <td>
+            <% if (c.is_active) { %>
+              <span class="status status-delivered">نشط</span>
+            <% } else { %>
+              <span class="status status-cancelled">معطل</span>
+            <% } %>
+          </td>
+          <td class="actions-cell">
+            <a href="/admin/categories/<%= c.id %>/edit" class="btn-sm">تعديل</a>
+            <form method="POST" action="/admin/categories/<%= c.id %>/toggle" class="inline-form">
+              <button type="submit" class="btn-sm btn-toggle">
+                <%= c.is_active ? 'تعطيل' : 'تفعيل' %>
+              </button>
+            </form>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } %>

@@ -604,6 +604,157 @@ app.post('/admin/products/:id/toggle', requireAdmin, (req, res, next) => {
   } catch (err) { next(err); }
 });
 
+// ===== إدارة الأقسام =====
+
+// قائمة الأقسام
+app.get('/admin/categories', requireAdmin, (req, res, next) => {
+  try {
+    const categories = db.prepare(
+      `SELECT c.id, c.name, c.slug, c.sort_order, c.is_active,
+              (SELECT COUNT(*) FROM products WHERE category_id = c.id) AS products_count
+       FROM categories c
+       ORDER BY c.sort_order ASC, c.id ASC`
+    ).all();
+
+    const body = renderAdminView('categories', {
+      pageTitle: 'الأقسام',
+      active: 'categories',
+      categories,
+    });
+
+    res.render('admin/layout', { pageTitle: 'الأقسام', active: 'categories', body });
+  } catch (err) { next(err); }
+});
+
+// نموذج إضافة قسم جديد
+app.get('/admin/categories/new', requireAdmin, (req, res, next) => {
+  try {
+    const body = renderAdminView('category-form', {
+      pageTitle: 'إضافة قسم',
+      active: 'categories',
+      mode: 'new',
+      category: {},
+      form: { sort_order: 0, is_active: true },
+      error: null,
+    });
+    res.render('admin/layout', { pageTitle: 'إضافة قسم', active: 'categories', body });
+  } catch (err) { next(err); }
+});
+
+// استقبال إضافة قسم
+app.post('/admin/categories/new', requireAdmin, (req, res, next) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const slug = String(req.body.slug || '').trim().toLowerCase();
+    const sort_order = parseInt(req.body.sort_order, 10) || 0;
+    const is_active = req.body.is_active === '1' ? 1 : 0;
+
+    const errors = [];
+    if (!name) errors.push('الاسم مطلوب.');
+    if (!slug) errors.push('الـ slug مطلوب.');
+    else if (!/^[a-z0-9-]+$/.test(slug)) errors.push('الـ slug يجب أن يحتوي على حروف إنجليزية صغيرة وأرقام وشرطات فقط.');
+
+    const existing = db.prepare('SELECT id FROM categories WHERE slug = ?').get(slug);
+    if (existing) errors.push('هذا الـ slug مستخدم بالفعل.');
+
+    if (errors.length) {
+      const body = renderAdminView('category-form', {
+        pageTitle: 'إضافة قسم',
+        active: 'categories',
+        mode: 'new',
+        category: {},
+        form: { ...req.body, is_active: req.body.is_active === '1' },
+        error: errors.join(' '),
+      });
+      return res.status(400).render('admin/layout', { pageTitle: 'إضافة قسم', active: 'categories', body });
+    }
+
+    db.prepare(
+      'INSERT INTO categories (name, slug, sort_order, is_active) VALUES (?, ?, ?, ?)'
+    ).run(name, slug, sort_order, is_active);
+
+    res.redirect('/admin/categories');
+  } catch (err) { next(err); }
+});
+
+// نموذج تعديل قسم
+app.get('/admin/categories/:id/edit', requireAdmin, (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.redirect('/admin/categories');
+    const category = db.prepare(
+      'SELECT id, name, slug, sort_order, is_active FROM categories WHERE id = ?'
+    ).get(id);
+    if (!category) return res.redirect('/admin/categories');
+
+    const body = renderAdminView('category-form', {
+      pageTitle: 'تعديل قسم',
+      active: 'categories',
+      mode: 'edit',
+      category,
+      form: {
+        name: category.name,
+        slug: category.slug,
+        sort_order: category.sort_order,
+        is_active: !!category.is_active,
+      },
+      error: null,
+    });
+    res.render('admin/layout', { pageTitle: 'تعديل قسم', active: 'categories', body });
+  } catch (err) { next(err); }
+});
+
+// استقبال تعديل قسم
+app.post('/admin/categories/:id/edit', requireAdmin, (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.redirect('/admin/categories');
+    const existing = db.prepare('SELECT id FROM categories WHERE id = ?').get(id);
+    if (!existing) return res.redirect('/admin/categories');
+
+    const name = String(req.body.name || '').trim();
+    const slug = String(req.body.slug || '').trim().toLowerCase();
+    const sort_order = parseInt(req.body.sort_order, 10) || 0;
+    const is_active = req.body.is_active === '1' ? 1 : 0;
+
+    const errors = [];
+    if (!name) errors.push('الاسم مطلوب.');
+    if (!slug) errors.push('الـ slug مطلوب.');
+    else if (!/^[a-z0-9-]+$/.test(slug)) errors.push('الـ slug يجب أن يحتوي على حروف إنجليزية صغيرة وأرقام وشرطات فقط.');
+
+    const duplicate = db.prepare('SELECT id FROM categories WHERE slug = ? AND id != ?').get(slug, id);
+    if (duplicate) errors.push('هذا الـ slug مستخدم بالفعل.');
+
+    if (errors.length) {
+      const body = renderAdminView('category-form', {
+        pageTitle: 'تعديل قسم',
+        active: 'categories',
+        mode: 'edit',
+        category: existing,
+        form: { ...req.body, is_active: req.body.is_active === '1' },
+        error: errors.join(' '),
+      });
+      return res.status(400).render('admin/layout', { pageTitle: 'تعديل قسم', active: 'categories', body });
+    }
+
+    db.prepare(
+      'UPDATE categories SET name = ?, slug = ?, sort_order = ?, is_active = ? WHERE id = ?'
+    ).run(name, slug, sort_order, is_active, id);
+
+    res.redirect('/admin/categories');
+  } catch (err) { next(err); }
+});
+
+// تفعيل/تعطيل قسم
+app.post('/admin/categories/:id/toggle', requireAdmin, (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.redirect('/admin/categories');
+    db.prepare('UPDATE categories SET is_active = 1 - is_active WHERE id = ?').run(id);
+    res.redirect('/admin/categories');
+  } catch (err) { next(err); }
+});
+
 // ===== 404 =====
 app.use((req, res) => {
   res.status(404).render('404', { pageTitle: 'الصفحة غير موجودة' });
