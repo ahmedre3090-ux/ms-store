@@ -1,0 +1,44 @@
+<div class="page-actions">
+  <a href="/admin/offers/new" class="btn-primary-inline">+ عرض جديد</a>
+</div>
+
+<% if (offers.length === 0) { %>
+  <div class="empty-block">
+    <p>لا توجد عروض بعد. أضف أول بانر ليظهر في الصفحة الرئيسية.</p>
+  </div>
+<% } else { %>
+  <div class="offers-admin-grid">
+    <% offers.forEach(function(o) { %>
+      <div class="offer-admin-card">
+        <div class="offer-admin-image">
+          <img src="/uploads/<%= o.image_path %>" alt="<%= o.title %>">
+        </div>
+        <div class="offer-admin-body">
+          <h3 class="offer-admin-title"><%= o.title %></h3>
+          <p class="offer-admin-meta">
+            الترتيب: <%= o.sort_order %> —
+            <% if (o.is_active) { %>
+              <span class="status status-delivered">ظاهر</span>
+            <% } else { %>
+              <span class="status status-cancelled">مخفي</span>
+            <% } %>
+          </p>
+          <% if (o.link_url) { %>
+            <p class="offer-admin-link" dir="ltr"><%= o.link_url %></p>
+          <% } %>
+          <div class="offer-admin-actions">
+            <a href="/admin/offers/<%= o.id %>/edit" class="btn-sm">تعديل</a>
+            <form method="POST" action="/admin/offers/<%= o.id %>/toggle" class="inline-form">
+              <button type="submit" class="btn-sm btn-toggle">
+                <%= o.is_active ? 'إخفاء' : 'إظهار' %>
+              </button>
+            </form>
+            <form method="POST" action="/admin/offers/<%= o.id %>/delete" class="inline-form" onsubmit="return confirm('هل أنت متأكد من حذف هذا العرض؟');">
+              <button type="submit" class="btn-danger">حذف</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    <% }); %>
+  </div>
+<% } %>

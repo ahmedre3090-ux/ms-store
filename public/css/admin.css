@@ -419,3 +419,118 @@ html, body { margin: 0; padding: 0; }
   .admin-content { padding: 16px; }
   .admin-header { padding: 14px 16px; flex-wrap: wrap; }
 }
+/* ===== إدارة العروض ===== */
+.offers-admin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 18px;
+}
+.offer-admin-card {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.offer-admin-image {
+  aspect-ratio: 16 / 9;
+  background: var(--admin-bg);
+}
+.offer-admin-image img { width: 100%; height: 100%; object-fit: cover; }
+.offer-admin-body { padding: 14px; }
+.offer-admin-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--admin-sidebar);
+  margin: 0 0 8px;
+}
+.offer-admin-meta {
+  font-size: 13px;
+  color: var(--admin-muted);
+  margin: 0 0 8px;
+}
+.offer-admin-link {
+  font-size: 12px;
+  color: var(--admin-muted);
+  margin: 0 0 12px;
+  word-break: break-all;
+}
+.offer-admin-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+/* ===== إدارة الطلبات ===== */
+.order-detail { display: flex; flex-direction: column; gap: 20px; }
+
+.order-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 20px;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.order-header h2 {
+  margin: 0 0 4px;
+  color: var(--admin-sidebar);
+  font-size: 20px;
+  font-weight: 800;
+}
+.order-date { margin: 0; color: var(--admin-muted); font-size: 13px; }
+.status-lg { font-size: 14px; padding: 8px 16px; }
+
+.order-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 20px;
+}
+@media (min-width: 800px) {
+  .order-grid { grid-template-columns: 1fr 1fr; }
+}
+
+.order-card {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 20px;
+}
+.order-card h3 {
+  margin: 0 0 16px;
+  font-size: 15px;
+  color: var(--admin-sidebar);
+  font-weight: 700;
+  border-bottom: 1px solid var(--admin-line);
+  padding-bottom: 10px;
+}
+.order-field {
+  display: flex;
+  gap: 8px;
+  padding: 6px 0;
+  font-size: 14px;
+  color: var(--admin-text);
+}
+.order-field span { color: var(--admin-muted); min-width: 80px; }
+
+.order-items-card { padding: 20px; }
+.order-items-card .admin-table { border: none; }
+.order-items-card tfoot td {
+  background: var(--admin-bg);
+  font-weight: 700;
+  color: var(--admin-sidebar);
+}
+.text-left { text-align: left !important; }
+
+.order-actions { margin-top: 8px; }
+.form-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--admin-line);
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 15px;
+  background: #fff;
+  margin-bottom: 12px;
+}

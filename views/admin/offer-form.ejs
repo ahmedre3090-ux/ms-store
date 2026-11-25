@@ -1,0 +1,53 @@
+<% if (error) { %>
+  <div class="alert-error"><%= error %></div>
+<% } %>
+
+<form method="POST"
+      action="<%= mode === 'edit' ? '/admin/offers/' + offer.id + '/edit' : '/admin/offers/new' %>"
+      enctype="multipart/form-data"
+      class="admin-form">
+
+  <div class="form-group">
+    <label for="title">عنوان العرض *</label>
+    <input type="text" id="title" name="title" required value="<%= form.title || '' %>">
+    <small class="form-hint">يظهر فوق البانر في الصفحة الرئيسية.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="image">صورة البانر <%= mode === 'edit' ? '(اتركها فاضية للإبقاء على الحالية)' : '*' %></label>
+    <input type="file" id="image" name="image" accept="image/*" <%= mode === 'edit' ? '' : 'required' %>>
+    <small class="form-hint">الأنواع: JPG, PNG, WEBP. الحجم الأقصى 5 ميجا. يُفضل مقاس عريض (مثلاً 1200×600).</small>
+    <% if (mode === 'edit' && offer.image_path) { %>
+      <div class="current-image">
+        <p>الصورة الحالية:</p>
+        <img src="/uploads/<%= offer.image_path %>" alt="<%= offer.title %>">
+      </div>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="link_url">رابط عند الضغط (اختياري)</label>
+    <input type="text" id="link_url" name="link_url" dir="ltr" placeholder="/category/hair" value="<%= form.link_url || '' %>">
+    <small class="form-hint">مثال: <code dir="ltr">/category/hair</code> — لو فاضي، الضغط مش هيعمل حاجة.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="sort_order">الترتيب</label>
+    <input type="number" id="sort_order" name="sort_order" min="0" value="<%= form.sort_order || 0 %>">
+    <small class="form-hint">الأرقام الأصغر تظهر أولاً.</small>
+  </div>
+
+  <div class="form-group checkbox-group">
+    <label>
+      <input type="checkbox" name="is_active" value="1" <%= form.is_active ? 'checked' : '' %>>
+      ظاهر في الصفحة الرئيسية
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-primary-inline">
+      <%= mode === 'edit' ? 'حفظ التعديلات' : 'إضافة العرض' %>
+    </button>
+    <a href="/admin/offers" class="btn-secondary-inline">إلغاء</a>
+  </div>
+</form>

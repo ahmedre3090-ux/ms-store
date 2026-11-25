@@ -1,0 +1,73 @@
+<div class="order-detail">
+  <div class="order-header">
+    <div>
+      <h2 dir="ltr"><%= order.order_number %></h2>
+      <p class="order-date">التاريخ: <%= order.created_at %></p>
+    </div>
+    <span class="status status-<%= order.status %> status-lg"><%= statusLabel(order.status) %></span>
+  </div>
+
+  <div class="order-grid">
+    <!-- بيانات العميل -->
+    <div class="order-card">
+      <h3>بيانات العميل</h3>
+      <div class="order-field"><span>الاسم:</span> <strong><%= order.customer_name %></strong></div>
+      <div class="order-field"><span>التليفون:</span> <strong dir="ltr"><%= order.phone %></strong></div>
+      <% if (order.phone_alt) { %>
+        <div class="order-field"><span>تليفون إضافي:</span> <strong dir="ltr"><%= order.phone_alt %></strong></div>
+      <% } %>
+      <div class="order-field"><span>العنوان:</span> <strong><%= order.address %></strong></div>
+    </div>
+
+    <!-- تغيير الحالة -->
+    <div class="order-card">
+      <h3>تحديث الحالة</h3>
+      <form method="POST" action="/admin/orders/<%= order.id %>/status">
+        <div class="form-group">
+          <select name="status" class="form-select">
+            <option value="new" <%= order.status === 'new' ? 'selected' : '' %>>جديد</option>
+            <option value="confirmed" <%= order.status === 'confirmed' ? 'selected' : '' %>>مؤكد</option>
+            <option value="delivered" <%= order.status === 'delivered' ? 'selected' : '' %>>تم التوصيل</option>
+            <option value="cancelled" <%= order.status === 'cancelled' ? 'selected' : '' %>>ملغي</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary-inline">حفظ الحالة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- الأصناف -->
+  <div class="order-card order-items-card">
+    <h3>الأصناف المطلوبة</h3>
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>الصنف</th>
+          <th>سعر الوحدة</th>
+          <th>الكمية</th>
+          <th>الإجمالي</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% items.forEach(function(it) { %>
+          <tr>
+            <td><%= it.product_name %></td>
+            <td><%= Number(it.unit_price).toFixed(2) %> ج.م</td>
+            <td><%= it.quantity %></td>
+            <td><strong><%= Number(it.line_total).toFixed(2) %> ج.م</strong></td>
+          </tr>
+        <% }); %>
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="3" class="text-left"><strong>الإجمالي:</strong></td>
+          <td><strong><%= Number(order.total_amount).toFixed(2) %> ج.م</strong></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+
+  <div class="order-actions">
+    <a href="/admin/orders" class="btn-secondary-inline">← رجوع للطلبات</a>
+  </div>
+</div>

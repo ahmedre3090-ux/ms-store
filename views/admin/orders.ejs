@@ -1,0 +1,34 @@
+<% if (orders.length === 0) { %>
+  <div class="empty-block">
+    <p>لا توجد طلبات بعد.</p>
+  </div>
+<% } else { %>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>رقم الطلب</th>
+        <th>العميل</th>
+        <th>التليفون</th>
+        <th>الإجمالي</th>
+        <th>الحالة</th>
+        <th>التاريخ</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% orders.forEach(function(o) { %>
+        <tr>
+          <td dir="ltr"><code><%= o.order_number %></code></td>
+          <td><strong><%= o.customer_name %></strong></td>
+          <td dir="ltr"><%= o.phone %></td>
+          <td><%= Number(o.total_amount).toFixed(2) %> ج.م</td>
+          <td><span class="status status-<%= o.status %>"><%= statusLabel(o.status) %></span></td>
+          <td><%= o.created_at %></td>
+          <td>
+            <a href="/admin/orders/<%= o.id %>" class="btn-sm">تفاصيل</a>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } %>
