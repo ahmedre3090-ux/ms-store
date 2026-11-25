@@ -7,6 +7,7 @@ const session = require('express-session');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const ejs = require('ejs');
+const multer = require('multer');
 const db = require('./db');
 const requireAdmin = require('./middleware/requireAdmin');
 
@@ -33,6 +34,31 @@ app.use(session({
   cookie: { httpOnly: true, maxAge: 1000 * 60 * 60 * 24 },
 }));
 
+// ===== إعداد multer لرفع الصور =====
+const uploadDir = path.join(__dirname, 'uploads');
+if (!fs.existsSync(uploadDir)) fs.mkdirSync(uploadDir, { recursive: true });
+
+const storage = multer.diskStorage({
+  destination: (req, file, cb) => cb(null, uploadDir),
+  filename: (req, file, cb) => {
+    const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
+    const name = Date.now() + '-' + crypto.randomBytes(4).toString('hex') + ext;
+    cb(null, name);
+  },
+});
+
+const upload = multer({
+  storage,
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (req, file, cb) => {
+    const allowed = /jpeg|jpg|png|webp|gif/i;
+    const extOk = allowed.test(path.extname(file.originalname));
+    const mimeOk = allowed.test(file.mimetype);
+    if (extOk && mimeOk) return cb(null, true);
+    cb(new Error('نوع الملف غير مسموح. المسموح: JPG, PNG, WEBP, GIF.'));
+  },
+});
+
 // ===== متغيرات مشتركة =====
 app.use((req, res, next) => {
   res.locals.pharmacy = {
@@ -47,14 +73,11 @@ app.use((req, res, next) => {
 });
 
 // ===== helpers =====
-
-// helper لرندر صفحات الأدمن داخل الـ layout
 function renderAdminView(viewName, data) {
   const filePath = path.join(__dirname, 'views', 'admin', viewName + '.ejs');
   return ejs.render(fs.readFileSync(filePath, 'utf8'), data, { filename: filePath });
 }
 
-// تفاصيل السلة
 function getCartFull(req) {
   const cart = req.session.cart || [];
   if (cart.length === 0) return { items: [], total: 0 };
@@ -88,7 +111,6 @@ function getCartFull(req) {
   return { items, total };
 }
 
-// تحقق من رقم التليفون المصري
 function validateEgyptPhone(phone) {
   return /^01[0125][0-9]{8}$/.test(String(phone || '').trim());
 }
@@ -281,8 +303,6 @@ app.post('/checkout', (req, res, next) => {
 });
 
 // ===== لوحة الأدمن =====
-
-// صفحة تسجيل الدخول
 app.get('/admin/login', (req, res) => {
   if (req.session && req.session.adminUserId) {
     return res.redirect('/admin');
@@ -290,7 +310,6 @@ app.get('/admin/login', (req, res) => {
   res.render('admin/login', { pageTitle: 'تسجيل الدخول', error: null, username: '' });
 });
 
-// معالجة تسجيل الدخول
 app.post('/admin/login', (req, res, next) => {
   try {
     const username = String(req.body.username || '').trim();
@@ -328,7 +347,6 @@ app.post('/admin/login', (req, res, next) => {
   } catch (err) { next(err); }
 });
 
-// تسجيل الخروج
 app.post('/admin/logout', (req, res) => {
   if (req.session) {
     req.session.adminUserId = null;
@@ -337,7 +355,6 @@ app.post('/admin/logout', (req, res) => {
   res.redirect('/admin/login');
 });
 
-// لوحة القيادة
 app.get('/admin', requireAdmin, (req, res, next) => {
   try {
     const stats = {
@@ -367,6 +384,223 @@ app.get('/admin', requireAdmin, (req, res, next) => {
       active: 'dashboard',
       body,
     });
+  } catch (err) { next(err); }
+});
+
+// ===== إدارة الأصناف =====
+
+// قائمة الأصناف
+app.get('/admin/products', requireAdmin, (req, res, next) => {
+  try {
+    const products = db.prepare(
+      `SELECT p.id, p.name, p.price, p.image_path, p.is_visible,
+              c.name AS category_name
+       FROM products p
+       JOIN categories c ON c.id = p.category_id
+       ORDER BY p.id DESC`
+    ).all();
+
+    const body = renderAdminView('products', {
+      pageTitle: 'الأصناف',
+      active: 'products',
+      products,
+    });
+
+    res.render('admin/layout', {
+      pageTitle: 'الأصناف',
+      active: 'products',
+      body,
+    });
+  } catch (err) { next(err); }
+});
+
+// نموذج إضافة صنف جديد
+app.get('/admin/products/new', requireAdmin, (req, res, next) => {
+  try {
+    const categories = db.prepare(
+      `SELECT id, name FROM categories WHERE is_active = 1 ORDER BY sort_order`
+    ).all();
+
+    const body = renderAdminView('product-form', {
+      pageTitle: 'إضافة صنف',
+      active: 'products',
+      mode: 'new',
+      product: {},
+      categories,
+      form: { is_visible: true },
+      error: null,
+    });
+
+    res.render('admin/layout', {
+      pageTitle: 'إضافة صنف',
+      active: 'products',
+      body,
+    });
+  } catch (err) { next(err); }
+});
+
+// استقبال إضافة صنف
+app.post('/admin/products/new', requireAdmin, upload.single('image'), (req, res, next) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const category_id = parseInt(req.body.category_id, 10);
+    const price = parseFloat(req.body.price);
+    const description = String(req.body.description || '').trim();
+    const is_visible = req.body.is_visible === '1' ? 1 : 0;
+
+    const errors = [];
+    if (!name) errors.push('الاسم مطلوب.');
+    if (!category_id) errors.push('القسم مطلوب.');
+    if (isNaN(price) || price < 0) errors.push('السعر غير صحيح.');
+
+    const categories = db.prepare(
+      `SELECT id, name FROM categories WHERE is_active = 1 ORDER BY sort_order`
+    ).all();
+
+    if (errors.length) {
+      if (req.file) fs.unlinkSync(path.join(uploadDir, req.file.filename));
+      const body = renderAdminView('product-form', {
+        pageTitle: 'إضافة صنف',
+        active: 'products',
+        mode: 'new',
+        product: {},
+        categories,
+        form: { ...req.body, is_visible: req.body.is_visible === '1' },
+        error: errors.join(' '),
+      });
+      return res.status(400).render('admin/layout', { pageTitle: 'إضافة صنف', active: 'products', body });
+    }
+
+    const image_path = req.file ? req.file.filename : null;
+    db.prepare(
+      `INSERT INTO products (category_id, name, description, price, image_path, is_visible)
+       VALUES (?, ?, ?, ?, ?, ?)`
+    ).run(category_id, name, description || null, price, image_path, is_visible);
+
+    res.redirect('/admin/products');
+  } catch (err) { next(err); }
+});
+
+// نموذج تعديل صنف
+app.get('/admin/products/:id/edit', requireAdmin, (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.redirect('/admin/products');
+
+    const product = db.prepare(
+      `SELECT id, name, description, price, image_path, is_visible, category_id
+       FROM products WHERE id = ?`
+    ).get(id);
+    if (!product) return res.redirect('/admin/products');
+
+    const categories = db.prepare(
+      `SELECT id, name FROM categories WHERE is_active = 1 ORDER BY sort_order`
+    ).all();
+
+    const body = renderAdminView('product-form', {
+      pageTitle: 'تعديل صنف',
+      active: 'products',
+      mode: 'edit',
+      product,
+      categories,
+      form: {
+        name: product.name,
+        category_id: product.category_id,
+        price: product.price,
+        description: product.description || '',
+        is_visible: !!product.is_visible,
+      },
+      error: null,
+    });
+
+    res.render('admin/layout', { pageTitle: 'تعديل صنف', active: 'products', body });
+  } catch (err) { next(err); }
+});
+
+// استقبال تعديل صنف
+app.post('/admin/products/:id/edit', requireAdmin, upload.single('image'), (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.redirect('/admin/products');
+
+    const existing = db.prepare(`SELECT id, image_path FROM products WHERE id = ?`).get(id);
+    if (!existing) return res.redirect('/admin/products');
+
+    const name = String(req.body.name || '').trim();
+    const category_id = parseInt(req.body.category_id, 10);
+    const price = parseFloat(req.body.price);
+    const description = String(req.body.description || '').trim();
+    const is_visible = req.body.is_visible === '1' ? 1 : 0;
+
+    const errors = [];
+    if (!name) errors.push('الاسم مطلوب.');
+    if (!category_id) errors.push('القسم مطلوب.');
+    if (isNaN(price) || price < 0) errors.push('السعر غير صحيح.');
+
+    const categories = db.prepare(
+      `SELECT id, name FROM categories WHERE is_active = 1 ORDER BY sort_order`
+    ).all();
+
+    if (errors.length) {
+      if (req.file) fs.unlinkSync(path.join(uploadDir, req.file.filename));
+      const body = renderAdminView('product-form', {
+        pageTitle: 'تعديل صنف',
+        active: 'products',
+        mode: 'edit',
+        product: existing,
+        categories,
+        form: { ...req.body, is_visible: req.body.is_visible === '1' },
+        error: errors.join(' '),
+      });
+      return res.status(400).render('admin/layout', { pageTitle: 'تعديل صنف', active: 'products', body });
+    }
+
+    let image_path = existing.image_path;
+    if (req.file) {
+      if (existing.image_path) {
+        const oldFile = path.join(uploadDir, existing.image_path);
+        if (fs.existsSync(oldFile)) fs.unlinkSync(oldFile);
+      }
+      image_path = req.file.filename;
+    }
+
+    db.prepare(
+      `UPDATE products
+       SET category_id = ?, name = ?, description = ?, price = ?, image_path = ?,
+           is_visible = ?, updated_at = datetime('now')
+       WHERE id = ?`
+    ).run(category_id, name, description || null, price, image_path, is_visible, id);
+
+    res.redirect('/admin/products');
+  } catch (err) { next(err); }
+});
+
+// حذف صنف
+app.post('/admin/products/:id/delete', requireAdmin, (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.redirect('/admin/products');
+
+    const p = db.prepare(`SELECT image_path FROM products WHERE id = ?`).get(id);
+    if (p && p.image_path) {
+      const f = path.join(uploadDir, p.image_path);
+      if (fs.existsSync(f)) fs.unlinkSync(f);
+    }
+
+    db.prepare(`DELETE FROM products WHERE id = ?`).run(id);
+    res.redirect('/admin/products');
+  } catch (err) { next(err); }
+});
+
+// إظهار/إخفاء صنف
+app.post('/admin/products/:id/toggle', requireAdmin, (req, res, next) => {
+  try {
+    const id = parseInt(req.params.id, 10);
+    if (!id) return res.redirect('/admin/products');
+    db.prepare(
+      `UPDATE products SET is_visible = 1 - is_visible, updated_at = datetime('now') WHERE id = ?`
+    ).run(id);
+    res.redirect('/admin/products');
   } catch (err) { next(err); }
 });
 

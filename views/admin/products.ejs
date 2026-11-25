@@ -1,0 +1,56 @@
+<div class="page-actions">
+  <a href="/admin/products/new" class="btn-primary-inline">+ صنف جديد</a>
+</div>
+
+<% if (products.length === 0) { %>
+  <div class="empty-block">
+    <p>لا توجد أصناف بعد. ابدأ بإضافة صنف جديد.</p>
+  </div>
+<% } else { %>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>الصورة</th>
+        <th>الاسم</th>
+        <th>القسم</th>
+        <th>السعر</th>
+        <th>الحالة</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% products.forEach(function(p) { %>
+        <tr>
+          <td>
+            <% if (p.image_path) { %>
+              <img src="/uploads/<%= p.image_path %>" alt="" class="thumb">
+            <% } else { %>
+              <div class="thumb thumb-empty">—</div>
+            <% } %>
+          </td>
+          <td><strong><%= p.name %></strong></td>
+          <td><%= p.category_name %></td>
+          <td><%= Number(p.price).toFixed(2) %> ج.م</td>
+          <td>
+            <% if (p.is_visible) { %>
+              <span class="status status-delivered">ظاهر</span>
+            <% } else { %>
+              <span class="status status-cancelled">مخفي</span>
+            <% } %>
+          </td>
+          <td class="actions-cell">
+            <a href="/admin/products/<%= p.id %>/edit" class="btn-sm">تعديل</a>
+            <form method="POST" action="/admin/products/<%= p.id %>/toggle" class="inline-form">
+              <button type="submit" class="btn-sm btn-toggle">
+                <%= p.is_visible ? 'إخفاء' : 'إظهار' %>
+              </button>
+            </form>
+            <form method="POST" action="/admin/products/<%= p.id %>/delete" class="inline-form" onsubmit="return confirm('هل أنت متأكد من حذف هذا الصنف؟');">
+              <button type="submit" class="btn-danger">حذف</button>
+            </form>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } %>

@@ -1,5 +1,5 @@
 /* ========================================
-   لوحة الأدمن — تنسيقات
+   لوحة الأدمن — تنسيقات كاملة
    ======================================== */
 
 :root {
@@ -252,6 +252,10 @@ html, body { margin: 0; padding: 0; }
   width: 100%;
   border-collapse: collapse;
   font-size: 14px;
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  overflow: hidden;
 }
 .admin-table th {
   text-align: right;
@@ -291,6 +295,105 @@ html, body { margin: 0; padding: 0; }
   color: var(--admin-danger);
   font-size: 14px;
   margin-bottom: 16px;
+}
+
+/* ===== إدارة الأصناف ===== */
+.page-actions {
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: flex-start;
+}
+.btn-primary-inline {
+  display: inline-block;
+  background: var(--admin-sidebar);
+  color: #fff;
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+.btn-primary-inline:hover { background: var(--admin-sidebar-hover); }
+.btn-secondary-inline {
+  display: inline-block;
+  background: transparent;
+  color: var(--admin-sidebar);
+  padding: 10px 18px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid var(--admin-line);
+}
+.btn-secondary-inline:hover { border-color: var(--admin-gold); color: var(--admin-gold); }
+
+.empty-block {
+  text-align: center;
+  padding: 40px 20px;
+  background: #fff;
+  border: 1px dashed var(--admin-line);
+  border-radius: 10px;
+  color: var(--admin-muted);
+}
+
+.thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 6px;
+  object-fit: cover;
+  background: var(--admin-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.thumb-empty { color: var(--admin-muted); font-size: 12px; }
+
+.actions-cell {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.inline-form { display: inline; }
+.btn-toggle { background: var(--admin-warning); }
+.btn-toggle:hover { background: #8a6500; }
+
+/* ===== النماذج ===== */
+.admin-form {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 24px;
+  max-width: 700px;
+}
+.checkbox-group label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.checkbox-group input[type="checkbox"] {
+  width: auto;
+}
+.current-image { margin-top: 10px; }
+.current-image p { margin: 0 0 6px; color: var(--admin-muted); font-size: 13px; }
+.current-image img {
+  max-width: 200px;
+  border-radius: 8px;
+  border: 1px solid var(--admin-line);
+}
+.form-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 24px;
+}
+.form-actions .btn-primary-inline,
+.form-actions .btn-secondary-inline {
+  flex: 0 0 auto;
 }
 
 /* ===== استجابة الموبايل ===== */

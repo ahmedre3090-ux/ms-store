@@ -1,0 +1,60 @@
+<% if (error) { %>
+  <div class="alert-error"><%= error %></div>
+<% } %>
+
+<form method="POST"
+      action="<%= mode === 'edit' ? '/admin/products/' + product.id + '/edit' : '/admin/products/new' %>"
+      enctype="multipart/form-data"
+      class="admin-form">
+
+  <div class="form-group">
+    <label for="name">اسم الصنف *</label>
+    <input type="text" id="name" name="name" required value="<%= form.name || '' %>">
+  </div>
+
+  <div class="form-group">
+    <label for="category_id">القسم *</label>
+    <select id="category_id" name="category_id" required>
+      <option value="">— اختر قسم —</option>
+      <% categories.forEach(function(c) { %>
+        <option value="<%= c.id %>" <%= String(form.category_id) === String(c.id) ? 'selected' : '' %>><%= c.name %></option>
+      <% }); %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="price">السعر (ج.م) *</label>
+    <input type="number" id="price" name="price" step="0.01" min="0" required value="<%= form.price || '' %>">
+  </div>
+
+  <div class="form-group">
+    <label for="description">الوصف (اختياري)</label>
+    <textarea id="description" name="description" rows="4"><%= form.description || '' %></textarea>
+  </div>
+
+  <div class="form-group">
+    <label for="image">صورة الصنف (اختياري)</label>
+    <input type="file" id="image" name="image" accept="image/*">
+    <small class="form-hint">الأنواع المسموحة: JPG, PNG, WEBP. الحجم الأقصى 5 ميجا.</small>
+    <% if (mode === 'edit' && product.image_path) { %>
+      <div class="current-image">
+        <p>الصورة الحالية:</p>
+        <img src="/uploads/<%= product.image_path %>" alt="<%= product.name %>">
+      </div>
+    <% } %>
+  </div>
+
+  <div class="form-group checkbox-group">
+    <label>
+      <input type="checkbox" name="is_visible" value="1" <%= form.is_visible ? 'checked' : '' %>>
+      ظاهر في المتجر
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-primary-inline">
+      <%= mode === 'edit' ? 'حفظ التعديلات' : 'إضافة الصنف' %>
+    </button>
+    <a href="/admin/products" class="btn-secondary-inline">إلغاء</a>
+  </div>
+</form>
