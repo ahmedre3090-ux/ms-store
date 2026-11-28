@@ -1,8 +1,7 @@
-FROM node:20-bookworm-slim
+FROM node:20-bookworm
 
-# أدوات بناء better-sqlite3
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 make g++ && rm -rf /var/lib/apt/lists/*
+    python3 make g++ ca-certificates && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
