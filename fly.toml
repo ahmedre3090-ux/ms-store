@@ -1,4 +1,4 @@
-app = "ms-store"
+app = "ms-store-ahmedre"
 primary_region = "cdg"  # باريس (قريب من مصر)
 
 [build]
