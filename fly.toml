@@ -1,12 +1,12 @@
-# fly.toml app configuration file generated for ms-store-ahmedre on 2026-11-28T20:22:18+02:00
+# fly.toml app configuration file generated for ms-store-ahmedre
 #
 # See https://docs.fly.io/reference/configuration for information about how to use this file.
-#
 
 app = 'ms-store-ahmedre'
 primary_region = 'cdg'
 
 [build]
+
 [env]
   DB_PATH = '/data/store.db'
   NODE_ENV = 'production'
@@ -27,6 +27,3 @@ primary_region = 'cdg'
   memory = '512mb'
   cpu_kind = 'shared'
   cpus = 1
-[[mounts]]
-  source = "data"
-  destination = "/data"
