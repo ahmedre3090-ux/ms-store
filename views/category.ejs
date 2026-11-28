@@ -5,13 +5,21 @@
     <nav class="breadcrumb" aria-label="مسار التنقل">
       <a href="/">الرئيسية</a>
       <span aria-hidden="true">/</span>
-      <span><%= category.name %></span>
+      <% if (activeBrand) { %>
+        <a href="/category/<%= category.slug %>"><%= category.name %></a>
+        <span aria-hidden="true">/</span>
+        <span><%= activeBrand.name %></span>
+      <% } else { %>
+        <span><%= category.name %></span>
+      <% } %>
     </nav>
 
     <div class="section-head">
-      <h1 class="section-title"><%= category.name %></h1>
+      <h1 class="section-title"><%= activeBrand ? (category.name + ' — ' + activeBrand.name) : category.name %></h1>
       <span class="gold-line"></span>
     </div>
+
+    <%- include('partials/brands-strip', { brands: brands, categorySlug: category.slug, activeBrandSlug: activeBrand ? activeBrand.slug : '', stripTitleText: 'ماركات ' + category.name }) %>
 
     <% if (products.length === 0) { %>
       <div class="empty-state">

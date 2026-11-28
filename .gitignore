@@ -1,10 +1,11 @@
-﻿node_modules/
+node_modules/
 .env
+.env.*
+!.env.example
+database/
+uploads/
 *.log
-database/
-uploads/
-.DS_Store
+*.backup.*
+views-backup/
 Thumbs.db
-
 uploads/
-database/

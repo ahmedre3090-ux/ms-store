@@ -1,0 +1,59 @@
+<%
+  var stripBrands = (typeof brands !== 'undefined' && brands) ? brands : [];
+  var stripCategory = (typeof categorySlug !== 'undefined' && categorySlug) ? categorySlug : '';
+  var stripActive = (typeof activeBrandSlug !== 'undefined' && activeBrandSlug) ? activeBrandSlug : '';
+  var stripTitle = (typeof stripTitleText !== 'undefined' && stripTitleText) ? stripTitleText : 'تسوق حسب الماركة';
+  var stripHideTitle = (typeof hideTitle !== 'undefined' && hideTitle) ? true : false;
+%>
+<% if (stripBrands.length > 0) { %>
+<div class="brands-block">
+  <% if (!stripHideTitle) { %><h2 class="brands-block-title"><%= stripTitle %></h2><% } %>
+  <div class="brands-strip js-drag-scroll" role="list">
+    <% if (stripCategory && stripActive) { %>
+      <a class="brand-chip" role="listitem" href="/category/<%= stripCategory %>">
+        <span class="brand-logo"><span class="brand-initial">الكل</span></span>
+        <span class="brand-label">كل الماركات</span>
+      </a>
+    <% } %>
+    <% stripBrands.forEach(function(b) {
+         var href = stripCategory ? ('/category/' + stripCategory + '?brand=' + encodeURIComponent(b.slug)) : ('/brand/' + encodeURIComponent(b.slug));
+    %>
+      <a class="brand-chip<%= (stripActive && stripActive === b.slug) ? ' is-active' : '' %>" role="listitem" href="<%= href %>" draggable="false">
+        <span class="brand-logo">
+          <% if (b.logo_path) { %>
+            <img src="/uploads/<%= b.logo_path %>" alt="<%= b.name %>" loading="lazy" draggable="false">
+          <% } else { %>
+            <span class="brand-initial"><%= String(b.name).charAt(0) %></span>
+          <% } %>
+        </span>
+        <span class="brand-label"><%= b.name %></span>
+      </a>
+    <% }); %>
+  </div>
+</div>
+<script>
+(function () {
+  document.querySelectorAll('.js-drag-scroll').forEach(function (el) {
+    if (el.dataset.dragReady) return;
+    el.dataset.dragReady = '1';
+    var down = false, moved = false, startX = 0, startLeft = 0;
+    el.addEventListener('mousedown', function (e) {
+      down = true; moved = false; startX = e.pageX; startLeft = el.scrollLeft;
+      el.classList.add('dragging');
+    });
+    window.addEventListener('mouseup', function () {
+      down = false; el.classList.remove('dragging');
+    });
+    window.addEventListener('mousemove', function (e) {
+      if (!down) return;
+      var dx = e.pageX - startX;
+      if (Math.abs(dx) > 4) moved = true;
+      el.scrollLeft = startLeft - dx;
+    });
+    el.addEventListener('click', function (e) {
+      if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; }
+    }, true);
+  });
+})();
+</script>
+<% } %>

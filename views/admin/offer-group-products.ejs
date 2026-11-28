@@ -1,0 +1,56 @@
+<div class="page-actions">
+  <a href="/admin/offers/<%= offer.id %>/content" class="btn-secondary-inline">← رجوع لمحتوى العرض</a>
+</div>
+
+<div class="offer-content-header">
+  <h2>أصناف مجموعة: <%= group.name %></h2>
+  <p class="offer-content-caption">ضمن عرض: <%= offer.title %></p>
+</div>
+
+<div class="content-section">
+  <h3 class="content-section-title">الأصناف الحالية (<%= products.length %>)</h3>
+
+  <% if (products.length === 0) { %>
+    <p class="empty-text">لا توجد أصناف في هذه المجموعة بعد.</p>
+  <% } else { %>
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>الصنف</th>
+          <th>السعر</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% products.forEach(function(p) { %>
+          <tr>
+            <td><%= p.name %></td>
+            <td><%= Number(p.price).toFixed(2) %> ج.م</td>
+            <td>
+              <form method="POST" action="/admin/offers/<%= offer.id %>/groups/<%= group.id %>/products/remove" class="inline-form">
+                <input type="hidden" name="product_id" value="<%= p.id %>">
+                <button type="submit" class="btn-danger">إزالة</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<div class="content-section">
+  <h3 class="content-section-title">إضافة صنف للمجموعة</h3>
+  <form method="POST" action="/admin/offers/<%= offer.id %>/groups/<%= group.id %>/products/add" class="inline-add-form">
+    <select name="product_id" required>
+      <option value="">— اختر صنف —</option>
+      <% availableProducts.forEach(function(p) { %>
+        <option value="<%= p.id %>"><%= p.name %> — <%= Number(p.price).toFixed(2) %> ج.م</option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn-primary-inline">إضافة</button>
+  </form>
+  <% if (availableProducts.length === 0) { %>
+    <p class="empty-text">كل الأصناف مضافة بالفعل، أو لا توجد أصناف متاحة.</p>
+  <% } %>
+</div>

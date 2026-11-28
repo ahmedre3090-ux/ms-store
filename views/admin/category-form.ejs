@@ -4,6 +4,7 @@
 
 <form method="POST"
       action="<%= mode === 'edit' ? '/admin/categories/' + category.id + '/edit' : '/admin/categories/new' %>"
+      enctype="multipart/form-data"
       class="admin-form">
 
   <div class="form-group">
@@ -12,21 +13,37 @@
   </div>
 
   <div class="form-group">
-    <label for="slug">Slug (الرابط) *</label>
+    <label for="slug">الـ slug (الرابط) *</label>
     <input type="text" id="slug" name="slug" required dir="ltr" value="<%= form.slug || '' %>">
-    <small class="form-hint">حروف إنجليزية صغيرة وأرقام وشرطات فقط. مثال: hair, mother-baby</small>
+    <small class="form-hint">حروف إنجليزية صغيرة وأرقام وشرطة فقط، مثل hair أو mother-baby.</small>
   </div>
 
   <div class="form-group">
     <label for="sort_order">الترتيب</label>
-    <input type="number" id="sort_order" name="sort_order" min="0" value="<%= form.sort_order || 0 %>">
-    <small class="form-hint">الأرقام الأصغر تظهر أولاً.</small>
+    <input type="number" id="sort_order" name="sort_order" value="<%= (form.sort_order === undefined || form.sort_order === null) ? 0 : form.sort_order %>">
+    <small class="form-hint">الأرقام الأصغر بتظهر الأول.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="image">صورة القسم (اختياري)</label>
+    <input type="file" id="image" name="image" accept="image/*">
+    <small class="form-hint">بتظهر في بلاطة القسم في الصفحة الرئيسية. الأفضل صورة مربعة أو قريبة من المربع (مثلا 800×800). الأنواع المسموحة: JPG, PNG, WEBP. الحجم الأقصى 5 ميجا. لو سبتها فاضية هتظهر صورة من أصناف القسم.</small>
+    <% if (mode === 'edit' && category.image_path) { %>
+      <div class="current-image">
+        <p>الصورة الحالية:</p>
+        <img src="/uploads/<%= category.image_path %>" alt="<%= form.name || '' %>">
+        <label>
+          <input type="checkbox" name="remove_image" value="1">
+          حذف الصورة الحالية
+        </label>
+      </div>
+    <% } %>
   </div>
 
   <div class="form-group checkbox-group">
     <label>
       <input type="checkbox" name="is_active" value="1" <%= form.is_active ? 'checked' : '' %>>
-      نشط (يظهر في المتجر)
+      ظاهر في المتجر
     </label>
   </div>
 

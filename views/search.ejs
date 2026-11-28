@@ -1,0 +1,35 @@
+<%- include('partials/header') %>
+
+<section class="category-page search-page">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span>البحث</span>
+    </nav>
+
+    <form class="search-form" action="/search" method="get" role="search">
+      <input type="search" name="q" value="<%= q %>" placeholder="ابحث عن صنف..." aria-label="ابحث عن صنف" maxlength="60" autocomplete="off">
+      <button type="submit" class="btn-shop">بحث</button>
+    </form>
+
+    <% if (!q) { %>
+      <div class="empty-state">
+        <p>اكتب اسم الصنف اللي بتدور عليه.</p>
+      </div>
+    <% } else if (products.length === 0) { %>
+      <div class="empty-state">
+        <p>مفيش أصناف بالاسم ده: "<%= q %>". جرّب كلمة تانية أو جزء من الاسم.</p>
+      </div>
+    <% } else { %>
+      <p class="search-count">عدد النتائج: <%= products.length %></p>
+      <div class="products-grid">
+        <% products.forEach(function(p) { %>
+          <%- include('partials/product-card', { product: p }) %>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

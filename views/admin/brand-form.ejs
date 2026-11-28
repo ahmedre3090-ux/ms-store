@@ -1,0 +1,52 @@
+<% if (error) { %>
+  <div class="alert-error"><%= error %></div>
+<% } %>
+
+<form method="POST"
+      action="<%= mode === 'edit' ? '/admin/brands/' + brand.id + '/edit' : '/admin/brands/new' %>"
+      enctype="multipart/form-data"
+      class="admin-form">
+
+  <div class="form-group">
+    <label for="name">اسم العلامة التجارية *</label>
+    <input type="text" id="name" name="name" required value="<%= form.name || '' %>">
+  </div>
+
+  <div class="form-group">
+    <label for="slug">Slug (الرابط) *</label>
+    <input type="text" id="slug" name="slug" required dir="ltr" pattern="[a-z0-9-]+" value="<%= form.slug || '' %>">
+    <small class="form-hint">حروف إنجليزية صغيرة وأرقام وشرطات فقط. مثال: capixy, la-roche-posay</small>
+  </div>
+
+  <div class="form-group">
+    <label for="logo">لوجو العلامة</label>
+    <input type="file" id="logo" name="logo" accept="image/*">
+    <small class="form-hint">الأنواع: JPG, PNG, WEBP. الحجم الأقصى 5 ميجا. يُفضل مربع (مثلاً 200×200) أو أفقي (300×100).</small>
+    <% if (mode === 'edit' && brand.logo_path) { %>
+      <div class="current-image">
+        <p>اللوجو الحالي:</p>
+        <img src="/uploads/<%= brand.logo_path %>" alt="<%= brand.name %>" style="max-width:150px;">
+      </div>
+    <% } %>
+  </div>
+
+  <div class="form-group">
+    <label for="sort_order">الترتيب</label>
+    <input type="number" id="sort_order" name="sort_order" min="0" value="<%= form.sort_order || 0 %>">
+    <small class="form-hint">الأرقام الأصغر تظهر أولاً.</small>
+  </div>
+
+  <div class="form-group checkbox-group">
+    <label>
+      <input type="checkbox" name="is_active" value="1" <%= form.is_active ? 'checked' : '' %>>
+      نشط (يظهر في المتجر)
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-primary-inline">
+      <%= mode === 'edit' ? 'حفظ التعديلات' : 'إضافة العلامة' %>
+    </button>
+    <a href="/admin/brands" class="btn-secondary-inline">إلغاء</a>
+  </div>
+</form>

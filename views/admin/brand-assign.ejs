@@ -1,0 +1,71 @@
+<style>
+  .ba-wrap { max-width: 900px; }
+  .ba-note { background: #faf6ef; border: 1px solid #e8e0d0; border-radius: 8px; padding: 12px 14px; margin: 0 0 16px; font-size: 14px; line-height: 1.8; }
+  .ba-ok { background: #eaf6ec; border: 1px solid #b9dfc0; color: #1f5a2c; border-radius: 8px; padding: 10px 14px; margin: 0 0 16px; font-size: 14px; }
+  .ba-filter { width: 100%; padding: 10px 12px; border: 1px solid #e8e0d0; border-radius: 8px; font-family: inherit; font-size: 15px; margin: 0 0 14px; }
+  .ba-table { width: 100%; border-collapse: collapse; background: #fff; }
+  .ba-table th, .ba-table td { padding: 9px 10px; border-bottom: 1px solid #e8e0d0; text-align: right; font-size: 14px; }
+  .ba-table th { background: #faf6ef; color: #1f2a44; }
+  .ba-table select { width: 100%; max-width: 240px; padding: 7px 8px; border: 1px solid #e8e0d0; border-radius: 6px; font-family: inherit; font-size: 14px; background: #fff; }
+  .ba-save { margin-top: 16px; background: #1f2a44; color: #fff; border: none; border-radius: 8px; padding: 12px 26px; font-family: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+  .ba-save:hover { background: #2c3a5c; }
+</style>
+
+<div class="ba-wrap">
+  <h1>ربط الأصناف بالماركات</h1>
+
+  <% if (saved) { %>
+    <div class="ba-ok">تم حفظ التعديلات.</div>
+  <% } %>
+
+  <div class="ba-note">
+    اختار الماركة لكل صنف، وبعدين اضغط "حفظ". الماركات بتظهر في الصفحة الرئيسية وفي صفحات الأقسام بعد الربط.
+    الصنف اللي مالوش ماركة بيفضل ظاهر في المتجر عادي، بس مش بيظهر ضمن أي ماركة.
+  </div>
+
+  <% if (brands.length === 0) { %>
+    <div class="ba-note">لا توجد ماركات لسه. أضف ماركات الأول من صفحة "العلامات التجارية".</div>
+  <% } else if (products.length === 0) { %>
+    <div class="ba-note">لا توجد أصناف لسه.</div>
+  <% } else { %>
+    <input type="search" id="baFilter" class="ba-filter" placeholder="ابحث عن صنف بالاسم..." autocomplete="off">
+    <form method="post" action="/admin/assign-brands">
+      <table class="ba-table">
+        <thead>
+          <tr><th>الصنف</th><th>القسم</th><th>الماركة</th></tr>
+        </thead>
+        <tbody>
+          <% products.forEach(function(p) { %>
+            <tr class="ba-row">
+              <td class="ba-name"><%= p.name %></td>
+              <td><%= p.category_name %></td>
+              <td>
+                <select name="brand_<%= p.id %>">
+                  <option value="">— بدون ماركة —</option>
+                  <% brands.forEach(function(b) { %>
+                    <option value="<%= b.id %>"<%= (p.brand_id === b.id) ? ' selected' : '' %>><%= b.name %></option>
+                  <% }); %>
+                </select>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+      <button type="submit" class="ba-save">حفظ</button>
+    </form>
+  <% } %>
+</div>
+
+<script>
+(function () {
+  var input = document.getElementById('baFilter');
+  if (!input) return;
+  input.addEventListener('input', function () {
+    var q = input.value.trim().toLowerCase();
+    document.querySelectorAll('.ba-row').forEach(function (row) {
+      var name = row.querySelector('.ba-name').textContent.toLowerCase();
+      row.style.display = (!q || name.indexOf(q) !== -1) ? '' : 'none';
+    });
+  });
+})();
+</script>

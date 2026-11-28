@@ -1,5 +1,8 @@
 <article class="product-card" data-product-id="<%= product.id %>">
   <a class="product-thumb" href="/product/<%= product.id %>">
+    <% if (product.discount_badge) { %>
+      <span class="discount-badge"><%= product.discount_badge %></span>
+    <% } %>
     <% if (product.image_path) { %>
       <img src="/uploads/<%= product.image_path %>" alt="<%= product.name %>" loading="lazy">
     <% } else { %>
@@ -10,7 +13,14 @@
   </a>
   <div class="product-body">
     <h3 class="product-name"><%= product.name %></h3>
-    <p class="product-price"><%= Number(product.price).toFixed(2) %> ج.م</p>
+    <% if (product.old_price) { %>
+      <p class="product-price has-discount">
+        <span class="price-now"><%= Number(product.price).toFixed(2) %> ج.م</span>
+        <del class="price-old"><%= Number(product.old_price).toFixed(2) %> ج.م</del>
+      </p>
+    <% } else { %>
+      <p class="product-price"><%= Number(product.price).toFixed(2) %> ج.م</p>
+    <% } %>
     <button type="button" class="btn-shop js-add-to-cart" data-product-id="<%= product.id %>">التسوق الآن</button>
   </div>
 </article>

@@ -1,0 +1,95 @@
+<div class="page-actions">
+  <a href="/admin/offers" class="btn-secondary-inline">← رجوع للعروض</a>
+</div>
+
+<div class="offer-content-header">
+  <h2><%= offer.title %></h2>
+  <% if (offer.caption) { %><p class="offer-content-caption"><%= offer.caption %></p><% } %>
+</div>
+
+<!-- ===== المجموعات ===== -->
+<div class="content-section">
+  <h3 class="content-section-title">المجموعات</h3>
+
+  <form method="POST" action="/admin/offers/<%= offer.id %>/groups/new" class="inline-add-form">
+    <input type="text" name="name" placeholder="اسم المجموعة (مثلاً Vichy)" required>
+    <input type="text" name="slug" placeholder="slug (مثلاً vichy)" required dir="ltr" pattern="[a-z0-9-]+">
+    <input type="number" name="sort_order" placeholder="الترتيب" value="0" min="0">
+    <button type="submit" class="btn-primary-inline">إضافة مجموعة</button>
+  </form>
+
+  <% if (groups.length === 0) { %>
+    <p class="empty-text">لا توجد مجموعات بعد.</p>
+  <% } else { %>
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>الاسم</th>
+          <th>Slug</th>
+          <th>عدد الأصناف</th>
+          <th>الترتيب</th>
+          <th>إجراءات</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% groups.forEach(function(g) { %>
+          <tr>
+            <td><strong><%= g.name %></strong></td>
+            <td dir="ltr"><code><%= g.slug %></code></td>
+            <td><%= g.products_count %> صنف</td>
+            <td><%= g.sort_order %></td>
+            <td class="actions-cell">
+              <a href="/admin/offers/<%= offer.id %>/groups/<%= g.id %>/products" class="btn-sm">إدارة الأصناف</a>
+              <form method="POST" action="/admin/offers/<%= offer.id %>/groups/<%= g.id %>/delete" class="inline-form" onsubmit="return confirm('حذف المجموعة وكل أصنافها؟');">
+                <button type="submit" class="btn-danger">حذف</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<!-- ===== الأصناف المباشرة ===== -->
+<div class="content-section">
+  <h3 class="content-section-title">أصناف مباشرة (بدون مجموعة)</h3>
+
+  <% if (directProducts.length === 0) { %>
+    <p class="empty-text">لا توجد أصناف مباشرة بعد.</p>
+  <% } else { %>
+    <table class="admin-table">
+      <thead>
+        <tr>
+          <th>الصنف</th>
+          <th>السعر</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% directProducts.forEach(function(p) { %>
+          <tr>
+            <td><%= p.name %></td>
+            <td><%= Number(p.price).toFixed(2) %> ج.م</td>
+            <td>
+              <form method="POST" action="/admin/offers/<%= offer.id %>/direct-products/remove" class="inline-form">
+                <input type="hidden" name="product_id" value="<%= p.id %>">
+                <button type="submit" class="btn-danger">إزالة</button>
+              </form>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+
+  <form method="POST" action="/admin/offers/<%= offer.id %>/direct-products/add" class="inline-add-form">
+    <select name="product_id" required>
+      <option value="">— اختر صنف —</option>
+      <% allProducts.forEach(function(p) { %>
+        <option value="<%= p.id %>"><%= p.name %> — <%= Number(p.price).toFixed(2) %> ج.م</option>
+      <% }); %>
+    </select>
+    <button type="submit" class="btn-primary-inline">إضافة صنف مباشر</button>
+  </form>
+</div>

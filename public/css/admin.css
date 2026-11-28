@@ -534,3 +534,253 @@ html, body { margin: 0; padding: 0; }
   background: #fff;
   margin-bottom: 12px;
 }
+/* ===== العروض المتقدمة ===== */
+.offer-card {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: box-shadow .2s, transform .2s, border-color .2s;
+}
+.offer-card:hover {
+  box-shadow: var(--shadow-md);
+  border-color: var(--gold-soft);
+  transform: translateY(-3px);
+}
+.offer-link { display: block; }
+.offer-image {
+  aspect-ratio: 2 / 1;
+  background: var(--bg-beige);
+  overflow: hidden;
+}
+.offer-image img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.offer-content { padding: 16px 18px 18px; }
+.offer-title-text {
+  margin: 0 0 6px;
+  color: var(--navy);
+  font-size: 17px;
+  font-weight: 800;
+}
+.offer-caption {
+  margin: 0 0 12px;
+  color: var(--text-muted);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.offer-btn {
+  display: inline-block;
+  color: var(--gold);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+/* ===== صفحة العرض ===== */
+.offer-page { padding-top: 24px; padding-bottom: 40px; }
+
+.offer-hero {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  aspect-ratio: 21 / 9;
+  background: var(--bg-beige);
+  margin-bottom: 24px;
+}
+.offer-hero img { width: 100%; height: 100%; object-fit: cover; }
+.offer-hero-overlay {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  left: 0;
+  padding: 40px 24px 24px;
+  background: linear-gradient(to top, rgba(31,42,68,0.9), transparent);
+  color: #fff;
+}
+.offer-hero-overlay h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-weight: 800;
+  color: #fff;
+}
+.offer-hero-caption {
+  margin: 0;
+  color: #e8e6df;
+  font-size: 15px;
+}
+@media (min-width: 800px) {
+  .offer-hero-overlay h1 { font-size: 32px; }
+  .offer-hero-overlay { padding: 60px 32px 32px; }
+}
+
+.offer-description {
+  background: var(--bg-soft);
+  border-radius: var(--radius);
+  padding: 20px 24px;
+  margin-bottom: 32px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.8;
+}
+.offer-description p { margin: 0; }
+
+.offer-section { margin-bottom: 40px; }
+.offer-section-title {
+  font-size: 20px;
+  color: var(--navy);
+  margin: 0 0 18px;
+  font-weight: 700;
+  position: relative;
+  padding-right: 16px;
+}
+.offer-section-title::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 5px;
+  height: 22px;
+  background: var(--gold);
+  border-radius: 3px;
+}
+
+/* Accordion */
+.groups-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.group-item {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.group-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  background: var(--bg);
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 16px;
+  color: var(--navy);
+  text-align: right;
+  transition: background .15s;
+}
+.group-toggle:hover { background: var(--bg-soft); }
+.group-name { font-weight: 700; }
+.group-count {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-right: auto;
+  margin-left: 12px;
+}
+.group-icon {
+  font-size: 14px;
+  color: var(--gold);
+  transition: transform .2s;
+}
+.group-toggle[aria-expanded="true"] .group-icon { transform: rotate(180deg); }
+.group-products {
+  padding: 16px;
+  border-top: 1px solid var(--line);
+  background: var(--bg-soft);
+}
+
+.empty-text {
+  color: var(--text-muted);
+  text-align: center;
+  padding: 20px;
+  font-size: 14px;
+}
+/* ===== إدارة محتوى العرض ===== */
+.offer-content-header {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+.offer-content-header h2 {
+  margin: 0 0 6px;
+  color: var(--admin-sidebar);
+  font-size: 20px;
+  font-weight: 800;
+}
+.offer-content-caption {
+  margin: 0;
+  color: var(--admin-muted);
+  font-size: 14px;
+}
+
+.content-section {
+  background: #fff;
+  border: 1px solid var(--admin-line);
+  border-radius: 10px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+.content-section-title {
+  margin: 0 0 16px;
+  font-size: 16px;
+  color: var(--admin-sidebar);
+  font-weight: 700;
+  border-bottom: 1px solid var(--admin-line);
+  padding-bottom: 12px;
+}
+
+.inline-add-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 12px;
+  background: var(--admin-bg);
+  border-radius: 8px;
+}
+.inline-add-form input,
+.inline-add-form select {
+  padding: 8px 10px;
+  border: 1px solid var(--admin-line);
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  background: #fff;
+  flex: 1;
+  min-width: 140px;
+}
+.inline-add-form button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 600;
+  background: var(--admin-sidebar);
+  color: #fff;
+}
+.inline-add-form button:hover { background: var(--admin-sidebar-hover); }
+.btn-content {
+  background: var(--admin-success) !important;
+}
+.btn-content:hover {
+  background: #236b44 !important;
+}
+.offer-admin-caption {
+  font-size: 13px;
+  color: var(--admin-muted);
+  margin: 0 0 6px;
+  line-height: 1.5;
+}
+.brand-logo-thumb {
+  object-fit: contain !important;
+  background: #fff !important;
+  padding: 4px;
+}

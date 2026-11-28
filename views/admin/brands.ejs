@@ -1,0 +1,58 @@
+<div class="page-actions">
+  <a href="/admin/brands/new" class="btn-primary-inline">+ علامة تجارية جديدة</a>
+</div>
+
+<% if (brands.length === 0) { %>
+  <div class="empty-block">
+    <p>لا توجد علامات تجارية بعد. أضف أول علامة تجارية.</p>
+  </div>
+<% } else { %>
+  <table class="admin-table">
+    <thead>
+      <tr>
+        <th>اللوجو</th>
+        <th>الاسم</th>
+        <th>Slug</th>
+        <th>الترتيب</th>
+        <th>عدد الأصناف</th>
+        <th>الحالة</th>
+        <th>إجراءات</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% brands.forEach(function(b) { %>
+        <tr>
+          <td>
+            <% if (b.logo_path) { %>
+              <img src="/uploads/<%= b.logo_path %>" alt="" class="thumb brand-logo-thumb">
+            <% } else { %>
+              <div class="thumb thumb-empty">—</div>
+            <% } %>
+          </td>
+          <td><strong><%= b.name %></strong></td>
+          <td dir="ltr"><code><%= b.slug %></code></td>
+          <td><%= b.sort_order %></td>
+          <td><%= b.products_count %></td>
+          <td>
+            <% if (b.is_active) { %>
+              <span class="status status-delivered">نشط</span>
+            <% } else { %>
+              <span class="status status-cancelled">معطل</span>
+            <% } %>
+          </td>
+          <td class="actions-cell">
+            <a href="/admin/brands/<%= b.id %>/edit" class="btn-sm">تعديل</a>
+            <form method="POST" action="/admin/brands/<%= b.id %>/toggle" class="inline-form">
+              <button type="submit" class="btn-sm btn-toggle">
+                <%= b.is_active ? 'تعطيل' : 'تفعيل' %>
+              </button>
+            </form>
+            <form method="POST" action="/admin/brands/<%= b.id %>/delete" class="inline-form" onsubmit="return confirm('هل أنت متأكد من حذف هذه العلامة؟ الأصناف المرتبطة بها هتفضل موجودة بس من غير علامة.');">
+              <button type="submit" class="btn-danger">حذف</button>
+            </form>
+          </td>
+        </tr>
+      <% }); %>
+    </tbody>
+  </table>
+<% } %>

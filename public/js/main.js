@@ -136,4 +136,15 @@
     var url = waAuto.getAttribute('data-wa-auto');
     window.location.href = url;
   }
+})();// ===== Accordion المجموعات في صفحة العرض =====
+(function () {
+  var toggles = document.querySelectorAll('.group-toggle');
+  toggles.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var expanded = btn.getAttribute('aria-expanded') === 'true';
+      btn.setAttribute('aria-expanded', expanded ? 'false' : 'true');
+      var panel = btn.nextElementSibling;
+      if (panel) panel.style.display = expanded ? 'none' : 'block';
+    });
+  });
 })();

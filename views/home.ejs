@@ -1,6 +1,128 @@
-﻿<%- include('partials/header') %>
+<%- include('partials/header') %>
 
-<section class="offers-section" aria-labelledby="offersTitle">
+<!-- شاشة الافتتاح: اللوجو لمدة 5 ثواني ثم يفتح المتجر -->
+<div id="splash" class="splash" role="status" aria-label="جاري فتح المتجر">
+  <div class="splash-inner">
+    <img class="splash-logo" src="/images/logo.png" alt="<%= pharmacy.name %>" width="200" height="200"
+         onerror="this.style.display='none';">
+    <div id="splashName" class="splash-name">
+      <span class="splash-name-main"><%= pharmacy.name %></span>
+      <span class="splash-name-sub">تجميل وعناية</span>
+    </div>
+    <div class="splash-bar" aria-hidden="true"><span></span></div>
+  </div>
+  <button type="button" id="splashSkip" class="splash-skip">تخطي</button>
+</div>
+<noscript><style>.splash { display: none !important; }</style></noscript>
+<style>
+  .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 1;
+    visibility: visible;
+  }
+  .splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .6s ease, visibility 0s linear .6s;
+  }
+  body.splash-active { overflow: hidden; }
+
+  .splash-inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 22px;
+    padding: 24px;
+    text-align: center;
+    animation: splashRise .9s ease both;
+  }
+  .splash-logo { display: block; width: min(200px, 52vw); height: auto; filter: drop-shadow(0 10px 24px rgba(31, 42, 68, 0.22)); }
+
+  .splash-name-main { display: block; font-size: 26px; font-weight: 800; color: #1f2a44; letter-spacing: .2px; line-height: 1.4; }
+  .splash-name-sub { display: block; margin-top: 6px; font-size: 14px; font-weight: 500; color: #b8965a; }
+  .splash-name::after { content: ""; display: block; width: 56px; height: 2px; margin: 16px auto 0; background: #b8965a; border-radius: 2px; }
+
+  .splash-bar { width: 200px; height: 3px; background: #f3ead9; border-radius: 3px; overflow: hidden; }
+  .splash-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: linear-gradient(to left, #b8965a, #d4b67a);
+    border-radius: 3px;
+    animation: splashFill 5s linear forwards;
+  }
+
+  .splash-skip {
+    position: absolute;
+    bottom: 28px;
+    right: 0;
+    left: 0;
+    margin: 0 auto;
+    width: fit-content;
+    background: transparent;
+    border: none;
+    color: #6b6f78;
+    font-family: inherit;
+    font-size: 14px;
+    padding: 8px 16px;
+    cursor: pointer;
+    opacity: 0;
+    animation: splashFade .5s ease 1.5s forwards;
+  }
+  .splash-skip:hover { color: #b8965a; }
+
+  @keyframes splashFill { from { width: 0; } to { width: 100%; } }
+  @keyframes splashRise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes splashFade { from { opacity: 0; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) {
+    .splash-inner { animation: none; }
+    .splash.hide { transition: none; }
+  }
+</style>
+<script>
+(function () {
+  var el = document.getElementById('splash');
+  if (!el) return;
+  var DURATION = 5000, FADE = 600, KEY = 'ms_splash_seen';
+  var force = /[?&]splash=1(&|$)/.test(window.location.search);
+  var seen = false;
+  try { seen = window.sessionStorage.getItem(KEY) === '1'; } catch (e) {}
+  if (seen && !force) { el.parentNode.removeChild(el); return; }
+
+  document.body.classList.add('splash-active');
+  var done = false, timer = null;
+  function finish() {
+    if (done) return;
+    done = true;
+    if (timer) window.clearTimeout(timer);
+    try { window.sessionStorage.setItem(KEY, '1'); } catch (e) {}
+    el.classList.add('hide');
+    document.body.classList.remove('splash-active');
+    window.setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, FADE + 50);
+  }
+  timer = window.setTimeout(finish, DURATION);
+  var skip = document.getElementById('splashSkip');
+  if (skip) skip.addEventListener('click', finish);
+})();
+</script>
+
+
+<section class="search-section" aria-label="البحث عن صنف">
+  <div class="wrap">
+    <form class="search-form" action="/search" method="get" role="search">
+      <input type="search" name="q" placeholder="ابحث عن صنف..." aria-label="ابحث عن صنف" maxlength="60" autocomplete="off">
+      <button type="submit" class="btn-shop">بحث</button>
+    </form>
+  </div>
+</section>
+
+<section class="ofr-section" aria-labelledby="offersTitle">
   <div class="wrap">
     <div class="section-head">
       <h2 id="offersTitle" class="section-title">العروض</h2>
@@ -12,30 +134,104 @@
         <p>لا توجد عروض حالياً. تابعنا قريباً.</p>
       </div>
     <% } else { %>
-      <div class="offers-grid">
-        <% offers.forEach(function(o) { %>
-          <a class="offer-card" href="<%= o.link_url || '#' %>">
-            <img src="/uploads/<%= o.image_path %>" alt="<%= o.title %>" loading="lazy">
-            <span class="offer-title"><%= o.title %></span>
-          </a>
-        <% }); %>
+      <div class="ofr-stage" data-offers>
+        <div class="ofr-track<%= offers.length === 1 ? ' is-single' : '' %>">
+          <% offers.forEach(function(o) { %>
+            <a class="ofr-slide" href="<%= o.link_url || ('/offer/' + o.id) %>" draggable="false">
+              <% if (o.image_path) { %>
+                <img src="/uploads/<%= o.image_path %>" alt="<%= o.title %>" loading="lazy" draggable="false">
+                <span class="ofr-shade"></span>
+              <% } %>
+              <span class="ofr-copy">
+                <span class="ofr-name"><%= o.title %></span>
+                <% if (o.caption) { %><span class="ofr-caption"><%= o.caption %></span><% } %>
+                <span class="ofr-cta">تصفح العرض</span>
+              </span>
+            </a>
+          <% }); %>
+        </div>
+        <div class="ofr-dots" hidden></div>
       </div>
+      <script src="/js/offers.js?v=1" defer></script>
     <% } %>
   </div>
 </section>
 
-<section id="categories" class="categories-section" aria-labelledby="catTitle">
+<% if (brands && brands.length > 0) { %>
+<section class="brands-section" aria-labelledby="brandsTitle">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="brandsTitle" class="section-title">تسوق حسب الماركة</h2>
+      <span class="gold-line"></span>
+    </div>
+    <%- include('partials/brands-strip', { brands: brands, categorySlug: '', activeBrandSlug: '', hideTitle: true }) %>
+  </div>
+</section>
+<% } %>
+
+<% if (bestSellers && bestSellers.length > 0) { %>
+<section class="bestsellers-section" aria-labelledby="bestTitle">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="bestTitle" class="section-title">الأكثر مبيعاً</h2>
+      <span class="gold-line"></span>
+    </div>
+    <div class="products-grid">
+      <% bestSellers.forEach(function(p) { %>
+        <%- include('partials/product-card', { product: p }) %>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<% if (newArrivals && newArrivals.length > 0) { %>
+<section class="new-arrivals-section" aria-labelledby="newTitle">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="newTitle" class="section-title">وصل حديثاً</h2>
+      <span class="gold-line"></span>
+    </div>
+    <div class="products-grid">
+      <% newArrivals.forEach(function(p) { %>
+        <%- include('partials/product-card', { product: p }) %>
+      <% }); %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section id="categories" class="cats-section" aria-labelledby="catTitle">
   <div class="wrap">
     <div class="section-head">
       <h2 id="catTitle" class="section-title">تسوق حسب القسم</h2>
       <span class="gold-line"></span>
     </div>
 
-    <div class="categories-grid">
+    <%
+      function itemsLabel(n) {
+        n = Number(n) || 0;
+        if (n === 0) return 'قريباً';
+        if (n === 1) return 'صنف واحد';
+        if (n === 2) return 'صنفان';
+        if (n <= 10) return n + ' أصناف';
+        return n + ' صنف';
+      }
+    %>
+    <div class="cats-grid">
       <% categories.forEach(function(c) { %>
-        <a class="category-card" href="/category/<%= c.slug %>">
-          <span class="category-name"><%= c.name %></span>
-          <span class="category-cta">تسوق الآن ←</span>
+        <a class="cat-tile" href="/category/<%= c.slug %>">
+          <span class="cat-media<%= c.cover_image ? '' : ' is-plain' %><%= c.has_own_image ? ' is-photo' : '' %>">
+            <% if (c.cover_image) { %>
+              <img class="cat-img" src="/uploads/<%= c.cover_image %>" alt="<%= c.name %>" loading="lazy">
+            <% } else { %>
+              <span class="cat-initial"><%= String(c.name).charAt(0) %></span>
+            <% } %>
+          </span>
+          <span class="cat-info">
+            <span class="cat-name"><%= c.name %></span>
+            <span class="cat-count"><%= itemsLabel(c.products_count) %></span>
+          </span>
         </a>
       <% }); %>
     </div>

@@ -23,8 +23,39 @@
   </div>
 
   <div class="form-group">
+    <label for="brand_id">الماركة (اختياري)</label>
+    <select id="brand_id" name="brand_id">
+      <option value="">— بدون ماركة —</option>
+      <% (typeof brands !== 'undefined' ? brands : []).forEach(function(b) { %>
+        <option value="<%= b.id %>" <%= String(form.brand_id) === String(b.id) ? 'selected' : '' %>><%= b.name %><%= b.is_active ? '' : ' (غير مفعّلة)' %></option>
+      <% }); %>
+    </select>
+  </div>
+
+  <div class="form-group">
     <label for="price">السعر (ج.م) *</label>
     <input type="number" id="price" name="price" step="0.01" min="0" required value="<%= form.price || '' %>">
+  </div>
+
+  <div class="form-group">
+    <label for="discount_type">الخصم (اختياري)</label>
+    <select id="discount_type" name="discount_type">
+      <option value="" <%= !form.discount_type ? 'selected' : '' %>>— بدون خصم —</option>
+      <option value="percent" <%= form.discount_type === 'percent' ? 'selected' : '' %>>نسبة مئوية %</option>
+      <option value="amount" <%= form.discount_type === 'amount' ? 'selected' : '' %>>مبلغ ثابت (ج.م)</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="discount_value">قيمة الخصم</label>
+    <input type="number" id="discount_value" name="discount_value" step="0.01" min="0" value="<%= (form.discount_value === undefined || form.discount_value === null) ? '' : form.discount_value %>">
+    <small class="form-hint">لو اخترت نسبة اكتب مثلا 20 معناها 20%. لو اخترت مبلغ اكتب المبلغ بالجنيه اللي بيتخصم من السعر.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="discount_label">نص الشارة (اختياري)</label>
+    <input type="text" id="discount_label" name="discount_label" maxlength="30" value="<%= form.discount_label || '' %>">
+    <small class="form-hint">لو سبته فاضي هتظهر الشارة تلقائي مثل "خصم 20%". اكتب نص لو عايز شارة مختلفة مثل "عرض الجمعة".</small>
   </div>
 
   <div class="form-group">

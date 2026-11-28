@@ -15,6 +15,9 @@
         </div>
         <div class="offer-admin-body">
           <h3 class="offer-admin-title"><%= o.title %></h3>
+          <% if (o.caption) { %>
+            <p class="offer-admin-caption"><%= o.caption %></p>
+          <% } %>
           <p class="offer-admin-meta">
             الترتيب: <%= o.sort_order %> —
             <% if (o.is_active) { %>
@@ -27,6 +30,7 @@
             <p class="offer-admin-link" dir="ltr"><%= o.link_url %></p>
           <% } %>
           <div class="offer-admin-actions">
+            <a href="/admin/offers/<%= o.id %>/content" class="btn-sm btn-content">إدارة المحتوى</a>
             <a href="/admin/offers/<%= o.id %>/edit" class="btn-sm">تعديل</a>
             <form method="POST" action="/admin/offers/<%= o.id %>/toggle" class="inline-form">
               <button type="submit" class="btn-sm btn-toggle">

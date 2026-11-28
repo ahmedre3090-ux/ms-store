@@ -1,0 +1,77 @@
+<%- include('partials/header') %>
+
+<section class="offer-page">
+  <div class="wrap">
+    <nav class="breadcrumb" aria-label="مسار التنقل">
+      <a href="/">الرئيسية</a>
+      <span aria-hidden="true">/</span>
+      <span><%= offer.title %></span>
+    </nav>
+
+    <!-- بانر العرض -->
+    <div class="offer-hero">
+      <img src="/uploads/<%= offer.image_path %>" alt="<%= offer.title %>">
+      <div class="offer-hero-overlay">
+        <h1><%= offer.title %></h1>
+        <% if (offer.caption) { %>
+          <p class="offer-hero-caption"><%= offer.caption %></p>
+        <% } %>
+      </div>
+    </div>
+
+    <% if (offer.description) { %>
+      <div class="offer-description">
+        <p><%= offer.description %></p>
+      </div>
+    <% } %>
+
+    <!-- المجموعات -->
+    <% if (groups.length > 0) { %>
+      <div class="offer-section">
+        <h2 class="offer-section-title">المجموعات</h2>
+        <div class="groups-accordion">
+          <% groups.forEach(function(g, idx) { %>
+            <div class="group-item" data-group-id="<%= g.id %>">
+              <button type="button" class="group-toggle" aria-expanded="<%= idx === 0 ? 'true' : 'false' %>">
+                <span class="group-name"><%= g.name %></span>
+                <span class="group-count"><%= g.products_count %> صنف</span>
+                <span class="group-icon" aria-hidden="true">▾</span>
+              </button>
+              <div class="group-products" style="<%= idx === 0 ? '' : 'display:none;' %>">
+                <% if (g.products.length === 0) { %>
+                  <p class="empty-text">لا توجد أصناف في هذه المجموعة بعد.</p>
+                <% } else { %>
+                  <div class="products-grid">
+                    <% g.products.forEach(function(p) { %>
+                      <%- include('partials/product-card', { product: p }) %>
+                    <% }); %>
+                  </div>
+                <% } %>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    <% } %>
+
+    <!-- الأصناف المباشرة -->
+    <% if (directProducts.length > 0) { %>
+      <div class="offer-section">
+        <h2 class="offer-section-title">أصناف أخرى في العرض</h2>
+        <div class="products-grid">
+          <% directProducts.forEach(function(p) { %>
+            <%- include('partials/product-card', { product: p }) %>
+          <% }); %>
+        </div>
+      </div>
+    <% } %>
+
+    <% if (groups.length === 0 && directProducts.length === 0) { %>
+      <div class="empty-state">
+        <p>لا توجد أصناف في هذا العرض بعد.</p>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>
