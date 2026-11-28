@@ -1,18 +1,14 @@
-FROM node:20-bookworm
-
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    python3 make g++ ca-certificates && rm -rf /var/lib/apt/lists/*
+FROM node:22-bookworm
 
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install --omit=dev
+RUN npm install --omit=dev --ignore-scripts
 
 COPY . .
 
 ENV NODE_ENV=production
 ENV PORT=3000
-
 EXPOSE 3000
 
-CMD ["node", "server.js"]
+CMD ["node", "--experimental-sqlite", "server.js"]

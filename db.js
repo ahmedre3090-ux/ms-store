@@ -2,17 +2,40 @@
 require('dotenv').config();
 const path = require('path');
 const fs = require('fs');
-const Database = require('better-sqlite3');
+const { DatabaseSync } = require('node:sqlite');
 
-// استخدام DB_PATH من متغيرات البيئة (على Fly.io هيكون /data/store.db)
 const DB_PATH = process.env.DB_PATH || path.join(__dirname, 'database', 'store.db');
-
-// تأكد إن المجلد موجود
 const dbDir = path.dirname(DB_PATH);
 if (!fs.existsSync(dbDir)) fs.mkdirSync(dbDir, { recursive: true });
 
-const db = new Database(DB_PATH);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+const db = new DatabaseSync(DB_PATH);
+db.exec('PRAGMA journal_mode = WAL');
+db.exec('PRAGMA foreign_keys = ON');
 
-module.exports = db;
+// Wrapper بسيط لتوافق API مع better-sqlite3
+const wrapper = {
+  prepare: (sql) => {
+    const stmt = db.prepare(sql);
+    return {
+      run: (...args) => stmt.run(...args),
+      get: (...args) => stmt.get(...args),
+      all: (...args) => stmt.all(...args),
+    };
+  },
+  exec: (sql) => db.exec(sql),
+  transaction: (fn) => {
+    return (...args) => {
+      db.exec('BEGIN');
+      try {
+        const result = fn(...args);
+        db.exec('COMMIT');
+        return result;
+      } catch (e) {
+        db.exec('ROLLBACK');
+        throw e;
+      }
+    };
+  },
+};
+
+module.exports = wrapper;
