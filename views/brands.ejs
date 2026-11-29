@@ -1,0 +1,34 @@
+<%- include('partials/header') %>
+
+<section class="category-page">
+  <div class="wrap">
+    <div class="section-head">
+      <h1 class="section-title">المجموعات</h1>
+      <span class="gold-line"></span>
+    </div>
+
+    <% if (brands.length === 0) { %>
+      <div class="empty-state"><p>لا توجد مجموعات بعد.</p></div>
+    <% } else { %>
+      <div class="brands-grid">
+        <% brands.forEach(function(b) { %>
+          <a href="/brand/<%= b.slug %>" class="brand-card">
+            <div class="brand-logo">
+              <% if (b.logo_path) { %>
+                <img src="/uploads/<%= b.logo_path %>" alt="<%= b.name %>">
+              <% } else { %>
+                <span><%= b.name.charAt(0) %></span>
+              <% } %>
+            </div>
+            <div class="brand-info">
+              <span class="brand-name"><%= b.name %></span>
+              <span class="brand-count"><%= b.products_count %> صنف</span>
+            </div>
+          </a>
+        <% }); %>
+      </div>
+    <% } %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

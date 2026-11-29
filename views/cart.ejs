@@ -47,6 +47,39 @@
             <span>إجمالي الأصناف</span>
             <span><%= items.reduce(function(s, x){ return s + x.quantity; }, 0) %> قطعة</span>
           </div>
+
+          <div class="promo-box">
+            <% if (promoCode) { %>
+              <div class="promo-applied">
+                <span>كود الخصم: <strong dir="ltr"><%= promoCode %></strong></span>
+                <form method="POST" action="/cart/promo/remove">
+                  <button type="submit" class="promo-remove">إلغاء الكود</button>
+                </form>
+              </div>
+            <% } else { %>
+              <form method="POST" action="/cart/promo" class="promo-form">
+                <label for="promoCode">عندك كود خصم؟</label>
+                <div class="promo-row">
+                  <input type="text" id="promoCode" name="code" placeholder="اكتب الكود هنا" maxlength="30" autocomplete="off" autocapitalize="characters" dir="ltr">
+                  <button type="submit" class="promo-apply">تطبيق</button>
+                </div>
+              </form>
+            <% } %>
+            <% if (promoFlash) { %>
+              <p class="promo-msg promo-msg--<%= promoFlash.type %>"><%= promoFlash.text %></p>
+            <% } %>
+          </div>
+
+          <% if (discount > 0) { %>
+            <div class="summary-row">
+              <span>المجموع</span>
+              <span><%= Number(subtotal).toFixed(2) %> ج.م</span>
+            </div>
+            <div class="summary-row summary-discount">
+              <span>خصم (<%= promoCode %>)</span>
+              <span>-<%= Number(discount).toFixed(2) %> ج.م</span>
+            </div>
+          <% } %>
           <div class="summary-row total">
             <span>الإجمالي</span>
             <span><%= Number(total).toFixed(2) %> ج.م</span>

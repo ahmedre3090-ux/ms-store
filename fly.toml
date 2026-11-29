@@ -1,16 +1,18 @@
-# fly.toml app configuration file generated for ms-store-ahmedre
-#
-# See https://docs.fly.io/reference/configuration for information about how to use this file.
-
+# fly.toml — إعدادات متجر صيدليات محمد سعد على Fly.io
 app = 'ms-store-ahmedre'
 primary_region = 'cdg'
 
 [build]
 
 [env]
-  DB_PATH = '/data/store.db'
   NODE_ENV = 'production'
   PORT = '3000'
+  DB_PATH = '/data/store.db'
+  UPLOADS_DIR = '/data/uploads'
+  PHARMACY_NAME = 'صيدليات محمد سعد'
+   PHARMACY_WHATSAPP = '201096688663'
+  PHARMACY_PHONE = '01096688663'
+  PHARMACY_ADDRESS = 'كوبري ابو ميره - نبروه - الدقهلية'
 
 [[mounts]]
   source = 'data'

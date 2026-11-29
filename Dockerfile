@@ -3,7 +3,7 @@ FROM node:22-bookworm
 WORKDIR /app
 
 COPY package*.json ./
-RUN npm install --omit=dev --ignore-scripts
+RUN npm install --omit=dev --no-audit --no-fund || npm install --omit=dev --ignore-scripts --no-audit --no-fund
 
 COPY . .
 

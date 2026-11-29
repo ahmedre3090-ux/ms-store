@@ -59,6 +59,16 @@
         <% }); %>
       </tbody>
       <tfoot>
+        <% if (order.discount_amount > 0) { %>
+          <tr>
+            <td colspan="3" class="text-left">المجموع قبل الخصم:</td>
+            <td><%= (Number(order.total_amount) + Number(order.discount_amount)).toFixed(2) %> ج.م</td>
+          </tr>
+          <tr>
+            <td colspan="3" class="text-left">خصم بكود <strong dir="ltr"><%= order.promo_code %></strong>:</td>
+            <td>-<%= Number(order.discount_amount).toFixed(2) %> ج.م</td>
+          </tr>
+        <% } %>
         <tr>
           <td colspan="3" class="text-left"><strong>الإجمالي:</strong></td>
           <td><strong><%= Number(order.total_amount).toFixed(2) %> ج.م</strong></td>

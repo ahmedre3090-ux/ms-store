@@ -20,6 +20,31 @@
       <p>جميع الحقوق محفوظة لـ<%= pharmacy.name %>. لا يتم بيع الأدوية عبر هذا المتجر.</p>
     </div>
   </footer>
-  <script src="/js/main.js?v=3"></script>
+
+  <!-- ===== شريط التنقل السفلي (للموبايل فقط) ===== -->
+  <nav class="bottom-nav" aria-label="التنقل السفلي">
+    <a href="/" class="bottom-nav-item">
+      <span class="bottom-nav-icon">⌂</span>
+      <span class="bottom-nav-label">الرئيسية</span>
+    </a>
+    <a href="/search" class="bottom-nav-item">
+      <span class="bottom-nav-icon">⌕</span>
+      <span class="bottom-nav-label">الأصناف</span>
+    </a>
+    <a href="/brands" class="bottom-nav-item">
+      <span class="bottom-nav-icon">◈</span>
+      <span class="bottom-nav-label">المجموعات</span>
+    </a>
+    <a href="/offers" class="bottom-nav-item">
+      <span class="bottom-nav-icon">✦</span>
+      <span class="bottom-nav-label">العروض</span>
+    </a>
+    <a href="/#categories" class="bottom-nav-item">
+      <span class="bottom-nav-icon">▦</span>
+      <span class="bottom-nav-label">الأقسام</span>
+    </a>
+  </nav>
+
+  <script src="/js/main.js?v=10"></script>
 </body>
 </html>

@@ -38,11 +38,22 @@
           <span>عدد الأصناف</span>
           <span><%= items.reduce(function(s, x){ return s + x.quantity; }, 0) %> قطعة</span>
         </div>
+        <% if (discount > 0) { %>
+          <div class="summary-row">
+            <span>المجموع</span>
+            <span><%= Number(subtotal).toFixed(2) %> ج.م</span>
+          </div>
+          <div class="summary-row summary-discount">
+            <span>خصم (<%= promoCode %>)</span>
+            <span>-<%= Number(discount).toFixed(2) %> ج.م</span>
+          </div>
+        <% } %>
         <div class="summary-row total">
           <span>الإجمالي</span>
           <span><%= Number(total).toFixed(2) %> ج.م</span>
         </div>
       </div>
+      <input type="hidden" name="expected_total" value="<%= Number(total).toFixed(2) %>">
 
       <button type="submit" id="confirmBtn" class="btn-shop btn-large">تأكيد الطلب</button>
     </form>

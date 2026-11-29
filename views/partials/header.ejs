@@ -4,23 +4,17 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><%= pageTitle ? pageTitle + ' | ' + pharmacy.name : pharmacy.name %></title>
-  <link rel="icon" type="image/png" href="/images/logo-sm.png">
-  <link rel="apple-touch-icon" href="/images/logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/css/style.css?v=3">
-  <link rel="stylesheet" href="/css/storefront.css?v=8">
+  <link rel="stylesheet" href="/css/style.css?v=10">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap header-inner">
       <a href="/" class="brand" aria-label="<%= pharmacy.name %>">
-        <img class="brand-logo-img" src="/images/logo-sm.png" alt="" width="46" height="46" onerror="this.style.display='none'">
-        <span class="brand-text">
-          <span class="brand-name"><%= pharmacy.name %></span>
-          <span class="brand-sub">تجميل وعناية</span>
-        </span>
+        <span class="brand-name"><%= pharmacy.name %></span>
+        <span class="brand-sub">تجميل وعناية</span>
       </a>
       <button id="menuBtn" class="menu-btn" aria-label="فتح القائمة" aria-expanded="false" aria-controls="mainNav">
         <span></span><span></span><span></span>
@@ -30,7 +24,7 @@
         <a href="/#categories">الأقسام</a>
         <a href="/cart" class="nav-cart">
           السلة
-          <span id="cartCount" class="cart-badge" data-count="<%= cartCount || 0 %>"><%= cartCount || 0 %></span>
+          <span id="cartCount" class="cart-badge"><%= cartCount || 0 %></span>
         </a>
       </nav>
     </div>

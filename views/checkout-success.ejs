@@ -5,6 +5,9 @@
     <div class="success-box">
       <h1>تم استلام طلبك</h1>
       <p>رقم الطلب: <strong><%= order.order_number %></strong></p>
+      <% if (order.discount_amount > 0) { %>
+        <p>كود الخصم: <strong dir="ltr"><%= order.promo_code %></strong> (خصم <%= Number(order.discount_amount).toFixed(2) %> ج.م)</p>
+      <% } %>
       <p>الإجمالي: <strong><%= Number(order.total_amount).toFixed(2) %> ج.م</strong></p>
       <p>لو التحويل التلقائي لواتساب ما فتحش، اضغط الزر تحت عشان تفتح واتساب وتبعتلنا الطلب:</p>
       <a class="btn-shop btn-large" href="<%= whatsappUrl %>" target="_blank" rel="noopener">افتح واتساب وأرسل الطلب</a>

@@ -1,0 +1,60 @@
+<% if (error) { %>
+  <div class="alert-error"><%= error %></div>
+<% } %>
+
+<form method="POST"
+      action="<%= mode === 'edit' ? '/admin/promos/' + promo.id + '/edit' : '/admin/promos/new' %>"
+      class="admin-form">
+
+  <div class="form-group">
+    <label for="code">الكود *</label>
+    <input type="text" id="code" name="code" required maxlength="30" dir="ltr" autocomplete="off" value="<%= form.code || '' %>">
+    <small class="form-hint">من 3 لـ 30 حرف إنجليزي أو رقم أو - أو _ ، من غير مسافات. مثل RAMADAN10. العميل مش بيفرق عنده حروف كبيرة ولا صغيرة.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="discount_type">نوع الخصم *</label>
+    <select id="discount_type" name="discount_type">
+      <option value="percent" <%= form.discount_type !== 'amount' ? 'selected' : '' %>>نسبة مئوية %</option>
+      <option value="amount" <%= form.discount_type === 'amount' ? 'selected' : '' %>>مبلغ ثابت (ج.م)</option>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="discount_value">قيمة الخصم *</label>
+    <input type="number" id="discount_value" name="discount_value" step="0.01" min="0" required value="<%= (form.discount_value === undefined || form.discount_value === null) ? '' : form.discount_value %>">
+    <small class="form-hint">لو اخترت نسبة اكتب مثلا 10 معناها 10%. لو اخترت مبلغ اكتب المبلغ بالجنيه.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="min_order">أقل قيمة للطلب (اختياري)</label>
+    <input type="number" id="min_order" name="min_order" step="0.01" min="0" value="<%= (form.min_order === undefined || form.min_order === null) ? '' : form.min_order %>">
+    <small class="form-hint">الكود مش بيشتغل لو مجموع السلة أقل من الرقم ده. سيبها فاضية لو مفيش حد أدنى.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="max_uses">أقصى عدد استخدامات (اختياري)</label>
+    <input type="number" id="max_uses" name="max_uses" step="1" min="1" value="<%= (form.max_uses === undefined || form.max_uses === null) ? '' : form.max_uses %>">
+    <small class="form-hint">بعد ما العدد ده يخلص الكود بيقف. سيبها فاضية لو مفيش حد أقصى.</small>
+  </div>
+
+  <div class="form-group">
+    <label for="expires_at">تاريخ الانتهاء (اختياري)</label>
+    <input type="date" id="expires_at" name="expires_at" value="<%= form.expires_at || '' %>">
+    <small class="form-hint">الكود بيشتغل لحد نهاية اليوم ده بتوقيت القاهرة.</small>
+  </div>
+
+  <div class="form-group checkbox-group">
+    <label>
+      <input type="checkbox" name="is_active" value="1" <%= form.is_active ? 'checked' : '' %>>
+      الكود شغّال
+    </label>
+  </div>
+
+  <div class="form-actions">
+    <button type="submit" class="btn-primary-inline">
+      <%= mode === 'edit' ? 'حفظ التعديلات' : 'إضافة الكود' %>
+    </button>
+    <a href="/admin/promos" class="btn-secondary-inline">إلغاء</a>
+  </div>
+</form>
